@@ -11,6 +11,7 @@ import com.invest.repository.AssetRepository;
 import com.invest.repository.QuoteHistoryRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -33,6 +34,9 @@ public class QuoteService {
     private final AssetRepository assetRepository;
     private final QuoteHistoryRepository quoteHistoryRepository;
     private final ReentrantLock sequentialRefreshLock = new ReentrantLock(true);
+
+    @Autowired(required = false)
+    private CurrencyService currencyService;
 
     public QuoteService(List<QuoteProvider> providers,
                         AssetRepository assetRepository,
@@ -72,9 +76,10 @@ public class QuoteService {
                 try {
                     QuoteResult result = provider.fetchQuote(asset);
                     if (result != null && result.price() != null && result.price().compareTo(BigDecimal.ZERO) > 0) {
-                        BigDecimal normalizedPrice = result.price().setScale(FinancialMathEngine.MONEY_SCALE, RoundingMode.HALF_UP);
+                        BigDecimal adjustedPrice = convertToAssetCurrencyIfNeeded(result.price(), result.currency(), asset.getCurrency());
+                        BigDecimal normalizedPrice = adjustedPrice.setScale(FinancialMathEngine.MONEY_SCALE, RoundingMode.HALF_UP);
                         log.info("Cotação para {} obtida via {} -> {} {}",
-                                asset.getTicker(), result.providerName(), normalizedPrice, result.currency());
+                                asset.getTicker(), result.providerName(), normalizedPrice, asset.getCurrency());
                         saveQuoteHistorySafely(asset, normalizedPrice, result.providerName());
                         return normalizedPrice;
                     }
@@ -100,6 +105,22 @@ public class QuoteService {
 
         log.error("Sem cotação disponível para {}", asset.getTicker());
         return BigDecimal.ZERO;
+    }
+
+    private BigDecimal convertToAssetCurrencyIfNeeded(BigDecimal price, String sourceCurrency, CurrencyType targetCurrency) {
+        if (price == null || sourceCurrency == null || targetCurrency == null || currencyService == null) {
+            return price;
+        }
+        String src = sourceCurrency.trim().toUpperCase();
+        if ("USD".equals(src) && targetCurrency == CurrencyType.BRL) {
+            BigDecimal usdRate = currencyService.getUsdToBrlRate();
+            return FinancialMathEngine.convertUsdToBrl(price, usdRate);
+        }
+        if ("BRL".equals(src) && targetCurrency == CurrencyType.USD) {
+            BigDecimal usdRate = currencyService.getUsdToBrlRate();
+            return FinancialMathEngine.convertBrlToUsd(price, usdRate);
+        }
+        return price;
     }
 
     private void saveQuoteHistorySafely(Asset asset, BigDecimal price, String source) {

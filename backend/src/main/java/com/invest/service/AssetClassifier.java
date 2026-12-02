@@ -42,7 +42,8 @@ public final class AssetClassifier {
             "LTC", "BNB", "MATIC", "POL", "SHIB", "UNI", "ATOM", "NEAR",
             "APT", "ARB", "OP", "SUI", "TON", "USDT", "USDC",
             "BTC-USD", "ETH-USD", "SOL-USD", "ADA-USD", "XRP-USD", "DOGE-USD",
-            "BTC-BRL", "ETH-BRL", "SOL-BRL"
+            "LINK-USD", "BNB-USD", "SUI-USD",
+            "BTC-BRL", "ETH-BRL", "SOL-BRL", "LINK-BRL", "BNB-BRL", "XRP-BRL", "SUI-BRL"
     );
 
     private static final Set<String> NASDAQ_TICKERS = Set.of(
@@ -57,6 +58,10 @@ public final class AssetClassifier {
         if (explicitCurrency != null) {
             return explicitCurrency;
         }
+        String norm = normalizeTicker(ticker);
+        if (norm.endsWith("-BRL") || norm.endsWith("/BRL")) {
+            return CurrencyType.BRL;
+        }
         if (explicitMarket == MarketType.NYSE || explicitMarket == MarketType.NASDAQ || explicitMarket == MarketType.CRYPTO) {
             return CurrencyType.USD;
         }
@@ -70,7 +75,6 @@ public final class AssetClassifier {
         if (explicitClass == AssetClass.STOCKS_BR || explicitClass == AssetClass.FIIS || explicitClass == AssetClass.ETFS_BR) {
             return CurrencyType.BRL;
         }
-        String norm = normalizeTicker(ticker);
         if (isCryptoTicker(norm)) {
             return (norm.endsWith("-BRL") || norm.endsWith("/BRL")) ? CurrencyType.BRL : CurrencyType.USD;
         }

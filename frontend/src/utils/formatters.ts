@@ -124,7 +124,8 @@ const CRYPTO_TICKERS = new Set([
   'LTC', 'BNB', 'MATIC', 'POL', 'SHIB', 'UNI', 'ATOM', 'NEAR',
   'APT', 'ARB', 'OP', 'SUI', 'TON', 'USDT', 'USDC',
   'BTC-USD', 'ETH-USD', 'SOL-USD', 'ADA-USD', 'XRP-USD', 'DOGE-USD',
-  'BTC-BRL', 'ETH-BRL', 'SOL-BRL'
+  'LINK-USD', 'BNB-USD', 'SUI-USD',
+  'BTC-BRL', 'ETH-BRL', 'SOL-BRL', 'LINK-BRL', 'BNB-BRL', 'XRP-BRL', 'SUI-BRL'
 ]);
 
 export function suggestAssetClassification(rawTicker: string): {
