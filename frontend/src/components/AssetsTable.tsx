@@ -36,7 +36,7 @@ const MASKED_VALUE = '••••••';
 const MASKED_BRL = 'R$ ••••••';
 const MASKED_USD = 'US$ ••••••';
 
-type FilterTab = 'ALL' | 'B3' | 'US' | 'STOCKS' | 'FIIS' | 'REITS' | 'ETFS';
+type FilterTab = 'ALL' | 'B3' | 'US' | 'STOCKS' | 'FIIS' | 'REITS' | 'ETFS' | 'CRYPTO';
 type SortField = 'portfolioSharePercent' | 'returnRatePercent' | 'currentGrossValueBrl' | 'ticker';
 type SortDirection = 'asc' | 'desc';
 
@@ -71,6 +71,8 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
         return p.assetClass === 'REITS';
       case 'ETFS':
         return p.assetClass === 'ETFS_BR' || p.assetClass === 'ETFS_US';
+      case 'CRYPTO':
+        return p.assetClass === 'CRYPTO' || p.market === 'CRYPTO';
       default:
         return true;
     }
@@ -84,7 +86,8 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
       STOCKS: 0,
       FIIS: 0,
       REITS: 0,
-      ETFS: 0
+      ETFS: 0,
+      CRYPTO: 0
     };
     for (const p of positions) {
       if (matchesTab(p, 'B3')) counts.B3++;
@@ -93,6 +96,7 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
       if (matchesTab(p, 'FIIS')) counts.FIIS++;
       if (matchesTab(p, 'REITS')) counts.REITS++;
       if (matchesTab(p, 'ETFS')) counts.ETFS++;
+      if (matchesTab(p, 'CRYPTO')) counts.CRYPTO++;
     }
     return counts;
   }, [positions]);
@@ -152,7 +156,8 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
     { id: 'STOCKS', label: 'Ações' },
     { id: 'FIIS', label: 'FIIs' },
     { id: 'REITS', label: 'REITs' },
-    { id: 'ETFS', label: 'ETFs' }
+    { id: 'ETFS', label: 'ETFs' },
+    { id: 'CRYPTO', label: 'Cripto' }
   ];
 
   return (

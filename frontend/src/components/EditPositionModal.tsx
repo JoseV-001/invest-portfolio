@@ -62,7 +62,11 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
       setAportePrice(
         position.currentPrice > 0 ? String(position.currentPrice) : String(position.averagePrice)
       );
-      setEditQty(String(position.quantity));
+      setEditQty(
+        Number(position.quantity)
+          .toFixed(8)
+          .replace(/\.?0+$/, '') || '0'
+      );
       setEditAvgPrice(String(position.averagePrice));
       setEditAssetClass(position.assetClass);
       setEditMarket(position.market);

@@ -259,7 +259,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           <div>
             <h3 className="text-base font-bold text-white">Novo Lançamento na Carteira</h3>
             <p className="text-[11px] text-slate-400 mt-0.5">
-              Suporte completo a lotes B3 e frações de até 8 casas decimais na Nomad
+              Suporte completo a B3, EUA (Nomad) e Criptoativos (BTC) com até 8 casas decimais
             </p>
           </div>
           <button
@@ -288,7 +288,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               <div className="flex gap-2">
                 <input
                   type="text"
-                  placeholder="Ex: IVVB11, TAEE11, MXRF11, AAPL, O"
+                  placeholder="Ex: IVVB11, TAEE11, MXRF11, AAPL, BTC"
                   value={ticker}
                   onChange={(e) => handleTickerChange(e.target.value)}
                   className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-semibold text-white uppercase placeholder-slate-600 focus:outline-none focus:border-emerald-500"

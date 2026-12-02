@@ -39,7 +39,10 @@ public final class AssetClassifier {
 
     private static final Set<String> CRYPTO_TICKERS = Set.of(
             "BTC", "ETH", "SOL", "ADA", "XRP", "DOGE", "DOT", "AVAX", "LINK",
-            "BTC-USD", "ETH-USD", "SOL-USD"
+            "LTC", "BNB", "MATIC", "POL", "SHIB", "UNI", "ATOM", "NEAR",
+            "APT", "ARB", "OP", "SUI", "TON", "USDT", "USDC",
+            "BTC-USD", "ETH-USD", "SOL-USD", "ADA-USD", "XRP-USD", "DOGE-USD",
+            "BTC-BRL", "ETH-BRL", "SOL-BRL"
     );
 
     private static final Set<String> NASDAQ_TICKERS = Set.of(
@@ -68,7 +71,10 @@ public final class AssetClassifier {
             return CurrencyType.BRL;
         }
         String norm = normalizeTicker(ticker);
-        if (CRYPTO_TICKERS.contains(norm) || US_ETFS.contains(norm) || US_REITS.contains(norm) || NASDAQ_TICKERS.contains(norm)) {
+        if (isCryptoTicker(norm)) {
+            return (norm.endsWith("-BRL") || norm.endsWith("/BRL")) ? CurrencyType.BRL : CurrencyType.USD;
+        }
+        if (US_ETFS.contains(norm) || US_REITS.contains(norm) || NASDAQ_TICKERS.contains(norm)) {
             return CurrencyType.USD;
         }
         // Tickers brasileiros na B3 terminam em dígitos (ex: PETR4, MXRF11, BOVA11, AAPL34)
@@ -83,7 +89,7 @@ public final class AssetClassifier {
             return explicitClass;
         }
         String norm = normalizeTicker(ticker);
-        if (market == MarketType.CRYPTO || CRYPTO_TICKERS.contains(norm)) {
+        if (market == MarketType.CRYPTO || isCryptoTicker(norm)) {
             return AssetClass.CRYPTO;
         }
 
@@ -115,7 +121,7 @@ public final class AssetClassifier {
             return explicitMarket;
         }
         String norm = normalizeTicker(ticker);
-        if (resolvedClass == AssetClass.CRYPTO || CRYPTO_TICKERS.contains(norm)) {
+        if (resolvedClass == AssetClass.CRYPTO || isCryptoTicker(norm)) {
             return MarketType.CRYPTO;
         }
         if (currency == CurrencyType.USD
@@ -125,6 +131,13 @@ public final class AssetClassifier {
             return NASDAQ_TICKERS.contains(norm) ? MarketType.NASDAQ : MarketType.NYSE;
         }
         return MarketType.B3;
+    }
+
+    private static boolean isCryptoTicker(String norm) {
+        if (CRYPTO_TICKERS.contains(norm)) {
+            return true;
+        }
+        return norm.matches("^[A-Z0-9]{2,10}[-/](USD|BRL)$");
     }
 
     private static String normalizeTicker(String ticker) {

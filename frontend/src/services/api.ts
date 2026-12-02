@@ -127,7 +127,8 @@ export async function fetchQuote(
   if (market) params.set('market', market);
   if (currency) params.set('currency', currency);
   if (assetClass) params.set('assetClass', assetClass);
-  const query = params.toString() ? `?${params.toString()}` : '';
+  params.set('refresh', 'true');
+  const query = `?${params.toString()}`;
 
   const res = await fetch(`${baseUrl}/quotes/${encodeURIComponent(ticker.trim().toUpperCase())}${query}`, {
     cache: 'no-store'

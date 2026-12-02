@@ -107,4 +107,50 @@ class TransactionServiceTest {
         assertEquals(AssetClass.FIIS,
                 AssetClassifier.resolveAssetClass("HGLG11", CurrencyType.BRL, MarketType.B3, null));
     }
+
+    @Test
+    @DisplayName("Deve classificar BTC com precisao de 8 casas decimais (Satoshis) e normalizar pares Yahoo/AwesomeAPI")
+    void testCryptoClassificationPrecisionAndQuotePairNormalization() {
+        when(portfolioRepository.findById(1L)).thenReturn(Optional.of(mockPortfolio()));
+        when(assetRepository.findByTicker("BTC")).thenReturn(Optional.empty());
+        when(assetRepository.save(any(Asset.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(transactionRepository.save(any(Transaction.class))).thenAnswer(inv -> {
+            Transaction tx = inv.getArgument(0);
+            tx.setId(101L);
+            return tx;
+        });
+
+        TransactionRequestDTO req = new TransactionRequestDTO();
+        req.setPortfolioId(1L);
+        req.setTicker("BTC");
+        req.setType(TransactionType.BUY);
+        req.setQuantity(new BigDecimal("0.00125000"));
+        req.setUnitPrice(new BigDecimal("60000.00"));
+        req.setCurrency(CurrencyType.USD);
+        req.setExchangeRate(new BigDecimal("5.750000"));
+        req.setTransactionDate(Instant.now());
+        req.setBroker("Nomad");
+
+        var saved = transactionService.createTransaction(req);
+
+        ArgumentCaptor<Asset> assetCaptor = ArgumentCaptor.forClass(Asset.class);
+        verify(assetRepository).save(assetCaptor.capture());
+        Asset btcUsdAsset = assetCaptor.getValue();
+
+        assertEquals(AssetClass.CRYPTO, btcUsdAsset.getAssetClass());
+        assertEquals(MarketType.CRYPTO, btcUsdAsset.getMarket());
+        assertEquals(CurrencyType.USD, btcUsdAsset.getCurrency());
+        assertEquals(new BigDecimal("0.00125000"), saved.getQuantity());
+        assertEquals("BTC-USD", com.invest.provider.crypto.AwesomeApiCryptoAdapter.resolveCryptoPair(btcUsdAsset));
+        assertEquals("BTC-USD", com.invest.provider.fallback.YahooFinanceFallbackAdapter.resolveYahooTicker(btcUsdAsset));
+
+        Asset btcBrlAsset = Asset.builder()
+                .ticker("BTC")
+                .assetClass(AssetClass.CRYPTO)
+                .market(MarketType.CRYPTO)
+                .currency(CurrencyType.BRL)
+                .build();
+        assertEquals("BTC-BRL", com.invest.provider.crypto.AwesomeApiCryptoAdapter.resolveCryptoPair(btcBrlAsset));
+        assertEquals("BTC-BRL", com.invest.provider.fallback.YahooFinanceFallbackAdapter.resolveYahooTicker(btcBrlAsset));
+    }
 }

@@ -120,7 +120,11 @@ const NASDAQ_TICKERS = new Set([
 ]);
 
 const CRYPTO_TICKERS = new Set([
-  'BTC', 'ETH', 'SOL', 'ADA', 'XRP', 'DOGE', 'BTC-USD', 'ETH-USD', 'SOL-USD'
+  'BTC', 'ETH', 'SOL', 'ADA', 'XRP', 'DOGE', 'DOT', 'AVAX', 'LINK',
+  'LTC', 'BNB', 'MATIC', 'POL', 'SHIB', 'UNI', 'ATOM', 'NEAR',
+  'APT', 'ARB', 'OP', 'SUI', 'TON', 'USDT', 'USDC',
+  'BTC-USD', 'ETH-USD', 'SOL-USD', 'ADA-USD', 'XRP-USD', 'DOGE-USD',
+  'BTC-BRL', 'ETH-BRL', 'SOL-BRL'
 ]);
 
 export function suggestAssetClassification(rawTicker: string): {
@@ -132,8 +136,14 @@ export function suggestAssetClassification(rawTicker: string): {
   const norm = rawTicker.trim().toUpperCase();
   if (norm.length < 1) return null;
 
-  if (CRYPTO_TICKERS.has(norm)) {
-    return { market: 'CRYPTO', assetClass: 'CRYPTO', currency: 'USD', broker: 'Nomad' };
+  if (CRYPTO_TICKERS.has(norm) || /^[A-Z0-9]{2,10}[-/](USD|BRL)$/.test(norm)) {
+    const isBrlPair = norm.endsWith('-BRL') || norm.endsWith('/BRL');
+    return {
+      market: 'CRYPTO',
+      assetClass: 'CRYPTO',
+      currency: isBrlPair ? 'BRL' : 'USD',
+      broker: isBrlPair ? 'Corretora' : 'Nomad'
+    };
   }
 
   // Padrão B3: 4 letras + 1 ou 2 dígitos (ex: PETR4, MXRF11, IVVB11, TAEE11, AAPL34)

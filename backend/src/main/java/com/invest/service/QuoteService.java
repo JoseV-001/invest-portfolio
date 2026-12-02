@@ -1,5 +1,8 @@
 package com.invest.service;
 
+import com.invest.domain.enums.AssetClass;
+import com.invest.domain.enums.CurrencyType;
+import com.invest.domain.enums.MarketType;
 import com.invest.domain.model.Asset;
 import com.invest.domain.model.QuoteHistory;
 import com.invest.provider.QuoteProvider;
@@ -14,6 +17,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
@@ -62,13 +66,17 @@ public class QuoteService {
 
     private BigDecimal fetchFromProvidersWithFallback(Asset asset) {
         for (QuoteProvider provider : providers) {
-            if (provider.supports(asset.getMarket())) {
+            boolean supportsAsset = provider.supports(asset.getMarket())
+                    || (asset.getAssetClass() == AssetClass.CRYPTO && provider.supports(MarketType.CRYPTO));
+            if (supportsAsset) {
                 try {
                     QuoteResult result = provider.fetchQuote(asset);
                     if (result != null && result.price() != null && result.price().compareTo(BigDecimal.ZERO) > 0) {
-                        log.info("Cotação para {} obtida via {} -> {}", asset.getTicker(), result.providerName(), result.price());
-                        saveQuoteHistorySafely(asset, result.price(), result.providerName());
-                        return result.price();
+                        BigDecimal normalizedPrice = result.price().setScale(FinancialMathEngine.MONEY_SCALE, RoundingMode.HALF_UP);
+                        log.info("Cotação para {} obtida via {} -> {} {}",
+                                asset.getTicker(), result.providerName(), normalizedPrice, result.currency());
+                        saveQuoteHistorySafely(asset, normalizedPrice, result.providerName());
+                        return normalizedPrice;
                     }
                 } catch (Exception ex) {
                     log.warn("Falha no provedor {} para {}: {}. Tentando próximo...",
@@ -133,6 +141,35 @@ public class QuoteService {
                 }
             }
             log.info("Atualização agendada concluída: {}/{} ativos processados com sucesso.", successCount, activeAssets.size());
+        } finally {
+            sequentialRefreshLock.unlock();
+        }
+    }
+
+    @Scheduled(cron = "0 0/30 * * * *", zone = "America/Sao_Paulo")
+    public void scheduledCryptoQuotesUpdate() {
+        if (!sequentialRefreshLock.tryLock()) {
+            return;
+        }
+        try {
+            List<Asset> cryptoAssets = assetRepository.findAllByActiveTrue().stream()
+                    .filter(a -> a.getMarket() == MarketType.CRYPTO || a.getAssetClass() == AssetClass.CRYPTO)
+                    .toList();
+            if (cryptoAssets.isEmpty()) {
+                return;
+            }
+            int successCount = 0;
+            for (Asset asset : cryptoAssets) {
+                try {
+                    BigDecimal updated = refreshAndCachePrice(asset);
+                    if (updated != null && updated.compareTo(BigDecimal.ZERO) > 0) {
+                        successCount++;
+                    }
+                } catch (Exception e) {
+                    log.error("Erro isolado ao atualizar cotação cripto 24/7 de {}: {}", asset.getTicker(), e.getMessage());
+                }
+            }
+            log.info("Atualização cripto 24/7 concluída: {}/{} ativos processados.", successCount, cryptoAssets.size());
         } finally {
             sequentialRefreshLock.unlock();
         }

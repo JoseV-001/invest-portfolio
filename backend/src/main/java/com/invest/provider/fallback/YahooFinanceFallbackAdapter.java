@@ -1,6 +1,8 @@
 package com.invest.provider.fallback;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.invest.domain.enums.AssetClass;
+import com.invest.domain.enums.CurrencyType;
 import com.invest.domain.enums.MarketType;
 import com.invest.domain.model.Asset;
 import com.invest.provider.QuoteProvider;
@@ -26,14 +28,12 @@ public class YahooFinanceFallbackAdapter implements QuoteProvider {
 
     @Override
     public boolean supports(MarketType market) {
-        return true; // Fallback universal para B3 e US
+        return true; // Fallback universal para B3, US e Criptoativos
     }
 
     @Override
     public QuoteResult fetchQuote(Asset asset) {
-        String queryTicker = asset.getMarket() == MarketType.B3 
-                ? asset.getTicker() + ".SA" 
-                : asset.getTicker();
+        String queryTicker = resolveYahooTicker(asset);
 
         YahooChartResponse response = restClient.get()
                 .uri("/{ticker}?interval=1d&range=1d", queryTicker)
@@ -42,17 +42,37 @@ public class YahooFinanceFallbackAdapter implements QuoteProvider {
 
         if (response != null && response.chart() != null && response.chart().result() != null && !response.chart().result().isEmpty()) {
             var meta = response.chart().result().get(0).meta();
-            if (meta != null && meta.regularMarketPrice() != null) {
+            if (meta != null && meta.regularMarketPrice() != null && meta.regularMarketPrice().compareTo(BigDecimal.ZERO) > 0) {
+                String returnedCurrency = (meta.currency() != null && !meta.currency().isBlank())
+                        ? meta.currency().toUpperCase()
+                        : asset.getCurrency().name();
                 return new QuoteResult(
                         asset.getTicker(),
                         meta.regularMarketPrice(),
-                        asset.getCurrency().name(),
+                        returnedCurrency,
                         Instant.now(),
                         "YAHOO_FALLBACK"
                 );
             }
         }
-        throw new IllegalStateException("Falha no fallback Yahoo Finance para " + asset.getTicker());
+        throw new IllegalStateException("Falha no fallback Yahoo Finance para " + asset.getTicker() + " (" + queryTicker + ")");
+    }
+
+    public static String resolveYahooTicker(Asset asset) {
+        String norm = asset.getTicker() == null ? "" : asset.getTicker().trim().toUpperCase();
+        if (asset.getMarket() == MarketType.B3) {
+            return norm.endsWith(".SA") ? norm : norm + ".SA";
+        }
+        if (asset.getMarket() == MarketType.CRYPTO || asset.getAssetClass() == AssetClass.CRYPTO) {
+            String base = norm.replace("/", "-").replaceAll("-(USD|BRL)$", "");
+            if (base.contains("-")) {
+                return base;
+            }
+            return asset.getCurrency() == CurrencyType.BRL
+                    ? base + "-BRL"
+                    : base + "-USD";
+        }
+        return norm;
     }
 
     @Override
