@@ -68,7 +68,7 @@ export const ASSET_CLASS_CONFIG: Record<AssetClass, AssetClassVisualConfig> = {
   },
   CASH: {
     label: 'Caixa / Renda Fixa',
-    shortLabel: 'Caixa',
+    shortLabel: 'Renda Fixa',
     hex: '#64748b',
     bgClass: 'bg-slate-500',
     textClass: 'text-slate-300',
@@ -84,7 +84,7 @@ export const ASSET_CLASS_OPTIONS: { value: AssetClass; label: string }[] = [
   { value: 'REITS', label: 'REITs (EUA)' },
   { value: 'ETFS_US', label: 'ETFs EUA' },
   { value: 'CRYPTO', label: 'Criptoativos' },
-  { value: 'CASH', label: 'Caixa / Reserva' }
+  { value: 'CASH', label: 'Caixa / Renda Fixa (CDB)' }
 ];
 
 const B3_ETFS = new Set([

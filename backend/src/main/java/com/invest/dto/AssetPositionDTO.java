@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Data
 @Builder
@@ -27,4 +28,14 @@ public class AssetPositionDTO {
     private BigDecimal profitLossBrl;
     private BigDecimal returnRatePercent;
     private BigDecimal portfolioSharePercent;
+
+    // Campos informativos para Renda Fixa (CDB pos-fixado CDI)
+    private boolean fixedIncome;
+    private String issuer;
+    private BigDecimal cdiPercentage;
+    private LocalDate purchaseDate;
+    private BigDecimal netValueBrl;
+    private BigDecimal iofAmountBrl;
+    private BigDecimal irAmountBrl;
+    private BigDecimal irRatePercent;
 }

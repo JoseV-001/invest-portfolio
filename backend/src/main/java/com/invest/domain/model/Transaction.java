@@ -7,6 +7,7 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "transactions")
@@ -62,6 +63,18 @@ public class Transaction {
 
     @Column(columnDefinition = "TEXT")
     private String notes;
+
+    @Column(length = 150)
+    private String issuer;
+
+    @Column(name = "cdi_percentage", precision = 8, scale = 2)
+    private BigDecimal cdiPercentage;
+
+    @Column(name = "purchase_date")
+    private LocalDate purchaseDate;
+
+    @Column(name = "invested_amount", precision = 19, scale = 4)
+    private BigDecimal investedAmount;
 
     @Builder.Default
     @Column(name = "created_at", nullable = false, updatable = false)

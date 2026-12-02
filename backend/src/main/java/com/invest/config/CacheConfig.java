@@ -13,6 +13,7 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 
 import java.time.Duration;
+import java.util.Map;
 
 @Configuration
 public class CacheConfig {
@@ -23,11 +24,15 @@ public class CacheConfig {
     @ConditionalOnProperty(name = "spring.cache.type", havingValue = "redis")
     @ConditionalOnBean(RedisConnectionFactory.class)
     public RedisCacheManager redisCacheManager(RedisConnectionFactory connectionFactory) {
-        RedisCacheConfiguration config = RedisCacheConfiguration.defaultCacheConfig()
+        RedisCacheConfiguration defaultConfig = RedisCacheConfiguration.defaultCacheConfig()
                 .entryTtl(Duration.ofMinutes(15))
                 .disableCachingNullValues();
+        Map<String, RedisCacheConfiguration> perCacheTtl = Map.of(
+                "cdi_rates", defaultConfig.entryTtl(Duration.ofHours(6))
+        );
         return RedisCacheManager.builder(connectionFactory)
-                .cacheDefaults(config)
+                .cacheDefaults(defaultConfig)
+                .withInitialCacheConfigurations(perCacheTtl)
                 .build();
     }
 
@@ -38,5 +43,14 @@ public class CacheConfig {
     @CacheEvict(value = {"quotes", "currency_rates"}, allEntries = true)
     public void evictCachesPeriodically() {
         log.debug("Caches 'quotes' e 'currency_rates' invalidados após TTL de 15 minutos.");
+    }
+
+    /**
+     * Garante expiração periódica de 6 horas para a série do CDI quando cache em memória está ativo.
+     */
+    @Scheduled(fixedRate = 21_600_000, initialDelay = 21_600_000)
+    @CacheEvict(value = "cdi_rates", allEntries = true)
+    public void evictCdiCachePeriodically() {
+        log.debug("Cache 'cdi_rates' invalidado após TTL de 6 horas.");
     }
 }

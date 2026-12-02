@@ -29,6 +29,14 @@ export interface AssetPosition {
   profitLossBrl: number;
   returnRatePercent: number;
   portfolioSharePercent: number;
+  fixedIncome?: boolean;
+  issuer?: string;
+  cdiPercentage?: number;
+  purchaseDate?: string;
+  netValueBrl?: number;
+  iofAmountBrl?: number;
+  irAmountBrl?: number;
+  irRatePercent?: number;
 }
 
 export interface PortfolioSummary {
@@ -64,6 +72,10 @@ export interface TransactionRequest {
   transactionDate: string;
   broker: string;
   notes?: string;
+  issuer?: string;
+  cdiPercentage?: number;
+  purchaseDate?: string;
+  investedAmount?: number;
 }
 
 export interface PositionUpdateRequest {
@@ -101,6 +113,10 @@ export interface TransactionResponse {
   transactionDate: string;
   broker: string;
   notes?: string;
+  issuer?: string;
+  cdiPercentage?: number;
+  purchaseDate?: string;
+  investedAmount?: number;
 }
 
 export interface AllocationTarget {

@@ -16,10 +16,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
 public class TransactionService {
+
+    private static final ZoneId BRT = ZoneId.of("America/Sao_Paulo");
 
     private final TransactionRepository transactionRepository;
     private final PortfolioRepository portfolioRepository;
@@ -45,12 +49,36 @@ public class TransactionService {
                 .orElseThrow(
                         () -> new IllegalArgumentException("Portfolio não encontrado: " + request.getPortfolioId()));
 
-        String normalizedTicker = request.getTicker().trim().toUpperCase();
+        String rawTicker = request.getTicker().trim().toUpperCase();
+        String normalizedTicker = rawTicker.length() > 40 ? rawTicker.substring(0, 40) : rawTicker;
+
+        boolean isCdbRequest = request.getCdiPercentage() != null
+                || (request.getAssetClass() == AssetClass.CASH && request.getPurchaseDate() != null);
+        if (isCdbRequest) {
+            if (request.getAssetClass() == null) {
+                request.setAssetClass(AssetClass.CASH);
+            }
+            if (request.getMarket() == null) {
+                request.setMarket(MarketType.B3);
+            }
+            if (request.getCurrency() == null) {
+                request.setCurrency(CurrencyType.BRL);
+            }
+            if ((request.getAssetName() == null || request.getAssetName().isBlank())
+                    && request.getIssuer() != null && !request.getIssuer().isBlank()) {
+                request.setAssetName(request.getIssuer().trim());
+            }
+        }
+
         Asset asset = assetRepository.findByTicker(normalizedTicker)
                 .map(existing -> syncAssetMetadataIfRequested(existing, request))
                 .orElseGet(() -> createAssetFromRequest(normalizedTicker, request));
 
         BigDecimal unitPrice = request.getUnitPrice();
+        if (isCdbRequest && (unitPrice == null || unitPrice.compareTo(BigDecimal.ZERO) <= 0)
+                && request.getInvestedAmount() != null && request.getInvestedAmount().compareTo(BigDecimal.ZERO) > 0) {
+            unitPrice = request.getInvestedAmount().divide(request.getQuantity(), FinancialMathEngine.MONEY_SCALE, RoundingMode.HALF_UP);
+        }
         if (request.getType() == com.invest.domain.enums.TransactionType.SPLIT
                 || request.getType() == com.invest.domain.enums.TransactionType.REVERSE_SPLIT) {
             unitPrice = unitPrice != null ? unitPrice : BigDecimal.ZERO;
@@ -70,6 +98,19 @@ public class TransactionService {
 
         BigDecimal totalAmount = FinancialMathEngine.calculateTotalAmount(
                 normalizedQuantity, unitPrice, normalizedFees);
+        BigDecimal resolvedInvestedAmount = isCdbRequest
+                ? (request.getInvestedAmount() != null
+                        ? request.getInvestedAmount().setScale(FinancialMathEngine.MONEY_SCALE, RoundingMode.HALF_UP)
+                        : totalAmount)
+                : request.getInvestedAmount();
+        LocalDate resolvedPurchaseDate = isCdbRequest
+                ? (request.getPurchaseDate() != null
+                        ? request.getPurchaseDate()
+                        : request.getTransactionDate().atZone(BRT).toLocalDate())
+                : request.getPurchaseDate();
+        String resolvedIssuer = (request.getIssuer() != null && !request.getIssuer().isBlank())
+                ? request.getIssuer().trim()
+                : (isCdbRequest ? asset.getName() : null);
 
         CurrencyType resolvedCurrency = request.getCurrency() != null ? request.getCurrency() : asset.getCurrency();
         BigDecimal exchangeRate = request.getExchangeRate();
@@ -94,6 +135,10 @@ public class TransactionService {
                 .transactionDate(request.getTransactionDate())
                 .broker(request.getBroker().trim())
                 .notes(request.getNotes())
+                .issuer(resolvedIssuer)
+                .cdiPercentage(request.getCdiPercentage())
+                .purchaseDate(resolvedPurchaseDate)
+                .investedAmount(resolvedInvestedAmount)
                 .build();
 
         Transaction saved = transactionRepository.save(transaction);
@@ -125,6 +170,22 @@ public class TransactionService {
             existing.setName(request.getAssetName().trim());
             changed = true;
         }
+        if (request.getIssuer() != null && !request.getIssuer().isBlank()) {
+            existing.setIssuer(request.getIssuer().trim());
+            changed = true;
+        }
+        if (request.getCdiPercentage() != null) {
+            existing.setCdiPercentage(request.getCdiPercentage());
+            changed = true;
+        }
+        if (request.getPurchaseDate() != null && existing.getPurchaseDate() == null) {
+            existing.setPurchaseDate(request.getPurchaseDate());
+            changed = true;
+        }
+        if (request.getInvestedAmount() != null && existing.getInvestedAmount() == null) {
+            existing.setInvestedAmount(request.getInvestedAmount());
+            changed = true;
+        }
         return changed ? assetRepository.save(existing) : existing;
     }
 
@@ -136,9 +197,12 @@ public class TransactionService {
         MarketType market = AssetClassifier.resolveMarket(
                 ticker, currency, request.getMarket(), assetClass);
 
+        String issuer = (request.getIssuer() != null && !request.getIssuer().isBlank())
+                ? request.getIssuer().trim()
+                : null;
         String name = (request.getAssetName() != null && !request.getAssetName().isBlank())
                 ? request.getAssetName().trim()
-                : ticker;
+                : (issuer != null ? issuer : ticker);
         boolean isFractional = market != MarketType.B3 || assetClass == AssetClass.CRYPTO;
 
         Asset newAsset = Asset.builder()
@@ -149,6 +213,10 @@ public class TransactionService {
                 .currency(currency)
                 .isFractional(isFractional)
                 .active(true)
+                .issuer(issuer)
+                .cdiPercentage(request.getCdiPercentage())
+                .purchaseDate(request.getPurchaseDate())
+                .investedAmount(request.getInvestedAmount())
                 .build();
 
         return assetRepository.save(newAsset);
@@ -186,6 +254,10 @@ public class TransactionService {
                 .transactionDate(t.getTransactionDate())
                 .broker(t.getBroker())
                 .notes(t.getNotes())
+                .issuer(t.getIssuer())
+                .cdiPercentage(t.getCdiPercentage())
+                .purchaseDate(t.getPurchaseDate())
+                .investedAmount(t.getInvestedAmount())
                 .build();
     }
 }

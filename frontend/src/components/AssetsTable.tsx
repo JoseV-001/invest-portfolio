@@ -36,7 +36,7 @@ const MASKED_VALUE = '••••••';
 const MASKED_BRL = 'R$ ••••••';
 const MASKED_USD = 'US$ ••••••';
 
-type FilterTab = 'ALL' | 'B3' | 'US' | 'STOCKS' | 'FIIS' | 'REITS' | 'ETFS' | 'CRYPTO';
+type FilterTab = 'ALL' | 'B3' | 'US' | 'STOCKS' | 'FIIS' | 'REITS' | 'ETFS' | 'CRYPTO' | 'CASH';
 type SortField = 'portfolioSharePercent' | 'returnRatePercent' | 'currentGrossValueBrl' | 'ticker';
 type SortDirection = 'asc' | 'desc';
 
@@ -73,6 +73,8 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
         return p.assetClass === 'ETFS_BR' || p.assetClass === 'ETFS_US';
       case 'CRYPTO':
         return p.assetClass === 'CRYPTO' || p.market === 'CRYPTO';
+      case 'CASH':
+        return p.assetClass === 'CASH';
       default:
         return true;
     }
@@ -87,7 +89,8 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
       FIIS: 0,
       REITS: 0,
       ETFS: 0,
-      CRYPTO: 0
+      CRYPTO: 0,
+      CASH: 0
     };
     for (const p of positions) {
       if (matchesTab(p, 'B3')) counts.B3++;
@@ -97,6 +100,7 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
       if (matchesTab(p, 'REITS')) counts.REITS++;
       if (matchesTab(p, 'ETFS')) counts.ETFS++;
       if (matchesTab(p, 'CRYPTO')) counts.CRYPTO++;
+      if (matchesTab(p, 'CASH')) counts.CASH++;
     }
     return counts;
   }, [positions]);
@@ -109,6 +113,7 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
       return (
         p.ticker.toLowerCase().includes(term) ||
         p.name.toLowerCase().includes(term) ||
+        (p.issuer ? p.issuer.toLowerCase().includes(term) : false) ||
         p.assetClass.toLowerCase().includes(term)
       );
     });
@@ -157,7 +162,8 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
     { id: 'FIIS', label: 'FIIs' },
     { id: 'REITS', label: 'REITs' },
     { id: 'ETFS', label: 'ETFs' },
-    { id: 'CRYPTO', label: 'Cripto' }
+    { id: 'CRYPTO', label: 'Cripto' },
+    { id: 'CASH', label: 'Renda Fixa' }
   ];
 
   return (
@@ -317,10 +323,16 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
                           </div>
                           <div
                             className="text-[11px] text-slate-400 truncate max-w-[165px]"
-                            title={pos.name}
+                            title={pos.issuer || pos.name}
                           >
-                            {pos.name}
+                            {pos.issuer || pos.name}
                           </div>
+                          {pos.fixedIncome && pos.cdiPercentage != null && (
+                            <div className="text-[10px] font-medium text-emerald-400/90 mt-0.5 tabular-nums">
+                              {Number(pos.cdiPercentage).toFixed(0)}% CDI
+                              {pos.purchaseDate ? ` • ${pos.purchaseDate.split('-').reverse().join('/')}` : ''}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </td>
@@ -368,12 +380,22 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
                       )}
                     </td>
 
-                    {/* Saldo Consolidado em R$ + Saldo em US$ quando aplicável */}
+                    {/* Saldo Consolidado em R$ + Saldo Líquido Est. (CDB) ou US$ */}
                     <td className="py-3.5 px-3 text-right tabular-nums">
                       <div className="font-bold text-white text-sm">
                         {hideValues ? MASKED_BRL : formatBrl(pos.currentGrossValueBrl)}
                       </div>
-                      {isUsd ? (
+                      {pos.fixedIncome && pos.netValueBrl != null ? (
+                        <div className="mt-0.5 space-y-0.5">
+                          <div className="text-[11px] font-semibold text-emerald-300/95">
+                            Líq. est.: {hideValues ? MASKED_BRL : formatBrl(pos.netValueBrl)}
+                          </div>
+                          <div className="text-[10px] text-slate-500">
+                            Aplic. {hideValues ? MASKED_BRL : formatBrl(pos.totalInvestedBrl)}
+                            {pos.irRatePercent != null ? ` • IR ${Number(pos.irRatePercent).toFixed(1)}%` : ''}
+                          </div>
+                        </div>
+                      ) : isUsd ? (
                         <div className="text-[11px] font-medium text-amber-300/90 mt-0.5">
                           {hideValues ? MASKED_USD : formatUsd(pos.currentGrossValue)}
                         </div>

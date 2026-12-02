@@ -6,7 +6,9 @@ import com.invest.domain.enums.MarketType;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "assets")
@@ -21,7 +23,7 @@ public class Asset {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 20)
+    @Column(nullable = false, unique = true, length = 40)
     private String ticker;
 
     @Column(nullable = false, length = 150)
@@ -47,6 +49,18 @@ public class Asset {
     @Column(nullable = false)
     private Boolean active = true;
 
+    @Column(length = 150)
+    private String issuer;
+
+    @Column(name = "cdi_percentage", precision = 8, scale = 2)
+    private BigDecimal cdiPercentage;
+
+    @Column(name = "purchase_date")
+    private LocalDate purchaseDate;
+
+    @Column(name = "invested_amount", precision = 19, scale = 4)
+    private BigDecimal investedAmount;
+
     @Builder.Default
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
@@ -58,5 +72,11 @@ public class Asset {
     @PreUpdate
     public void preUpdate() {
         this.updatedAt = Instant.now();
+    }
+
+    public boolean isFixedIncomeCdb() {
+        return assetClass == AssetClass.CASH
+                && cdiPercentage != null
+                && cdiPercentage.compareTo(BigDecimal.ZERO) > 0;
     }
 }

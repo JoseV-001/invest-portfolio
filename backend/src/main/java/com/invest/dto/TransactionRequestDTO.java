@@ -11,6 +11,7 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 
 @Data
 public class TransactionRequestDTO {
@@ -50,4 +51,14 @@ public class TransactionRequestDTO {
     private String broker;
 
     private String notes;
+
+    private String issuer;
+
+    @DecimalMin(value = "0.01", message = "Percentual do CDI mínimo é 0.01")
+    private BigDecimal cdiPercentage;
+
+    private LocalDate purchaseDate;
+
+    @DecimalMin(value = "0.01", message = "Valor aplicado mínimo é 0.01")
+    private BigDecimal investedAmount;
 }

@@ -34,6 +34,8 @@ app:
       token: ${FINNHUB_API_KEY:}
     awesomeapi:
       base-url: https://economia.awesomeapi.com.br/last
+    bcb:
+      base-url: https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados
   trading-agents:
     base-url: ${TRADING_AGENTS_API_URL:http://localhost:8000}
     connect-timeout-seconds: 10

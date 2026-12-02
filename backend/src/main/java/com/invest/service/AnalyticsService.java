@@ -10,10 +10,12 @@ import com.invest.dto.AssetPositionDTO;
 import com.invest.dto.DividendSummaryDTO;
 import com.invest.dto.PortfolioEvolutionPointDTO;
 import com.invest.dto.PortfolioSummaryDTO;
+import com.invest.provider.bcb.BcbCdiClient.DailyCdiRate;
 import com.invest.repository.CurrencyExchangeRateRepository;
 import com.invest.repository.PortfolioRepository;
 import com.invest.repository.QuoteHistoryRepository;
 import com.invest.repository.TransactionRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +41,9 @@ public class AnalyticsService {
     private final CurrencyExchangeRateRepository fxRepository;
     private final CurrencyService currencyService;
     private final PortfolioService portfolioService;
+
+    @Autowired(required = false)
+    private FixedIncomeService fixedIncomeService;
 
     public AnalyticsService(PortfolioRepository portfolioRepository,
                             TransactionRepository transactionRepository,
@@ -229,6 +234,22 @@ public class AnalyticsService {
                 : fxRates.get(0).getRate();
 
         List<PortfolioEvolutionPointDTO> points = new ArrayList<>();
+        Map<Long, List<Transaction>> cdbTxsByAsset = new HashMap<>();
+        LocalDate minCdbDate = null;
+        for (Transaction tx : txs) {
+            if (tx.getAsset().isFixedIncomeCdb() || tx.getCdiPercentage() != null) {
+                cdbTxsByAsset.computeIfAbsent(tx.getAsset().getId(), k -> new ArrayList<>()).add(tx);
+                LocalDate pDate = tx.getPurchaseDate() != null
+                        ? tx.getPurchaseDate()
+                        : tx.getTransactionDate().atZone(BRT_ZONE).toLocalDate();
+                if (minCdbDate == null || pDate.isBefore(minCdbDate)) {
+                    minCdbDate = pDate;
+                }
+            }
+        }
+        List<DailyCdiRate> allCdiRates = (fixedIncomeService != null && minCdbDate != null)
+                ? fixedIncomeService.loadCdiRatesSafely(minCdbDate, today.minusDays(1))
+                : List.of();
 
         for (LocalDate date : orderedDates) {
             while (txIdx < txs.size() && !txs.get(txIdx).getTransactionDate().atZone(BRT_ZONE).toLocalDate().isAfter(date)) {
@@ -258,6 +279,16 @@ public class AnalyticsService {
                 grossBrl = BigDecimal.ZERO;
                 for (PositionState state : positions.values()) {
                     if (state.quantity.compareTo(BigDecimal.ZERO) <= 0) {
+                        continue;
+                    }
+                    List<Transaction> assetCdbTxs = cdbTxsByAsset.get(state.asset.getId());
+                    if (fixedIncomeService != null && assetCdbTxs != null && !assetCdbTxs.isEmpty()) {
+                        List<FixedIncomeService.CdbTranche> tranches =
+                                fixedIncomeService.buildActiveTranchesFifo(state.asset, assetCdbTxs, date);
+                        FixedIncomeService.CdbValuation val =
+                                fixedIncomeService.valueTranchesWithRates(tranches, allCdiRates, date);
+                        investedBrl = investedBrl.add(val.investedAmountBrl());
+                        grossBrl = grossBrl.add(val.grossValueBrl());
                         continue;
                     }
                     BigDecimal quote = latestQuotes.getOrDefault(state.asset.getId(), state.avgPrice);

@@ -22,6 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -29,12 +31,16 @@ import java.util.stream.Collectors;
 public class PortfolioService {
 
     private static final Logger log = LoggerFactory.getLogger(PortfolioService.class);
+    private static final ZoneId BRT = ZoneId.of("America/Sao_Paulo");
 
     private final PortfolioRepository portfolioRepository;
     private final TransactionRepository transactionRepository;
     private final AssetRepository assetRepository;
     private final QuoteService quoteService;
     private final CurrencyService currencyService;
+
+    @Autowired(required = false)
+    private FixedIncomeService fixedIncomeService;
 
     @Autowired
     public PortfolioService(PortfolioRepository portfolioRepository,
@@ -64,7 +70,12 @@ public class PortfolioService {
         Portfolio portfolio = portfolioRepository.findById(portfolioId)
                 .orElseThrow(() -> new IllegalArgumentException("Portfolio não encontrado com id: " + portfolioId));
 
+        if (refreshQuotes && fixedIncomeService != null) {
+            fixedIncomeService.evictCdiCache();
+        }
+
         BigDecimal usdRate = resolveUsdRate(refreshQuotes);
+        LocalDate todayBrt = LocalDate.now(BRT);
         List<Transaction> transactions = transactionRepository.findByPortfolioIdWithAssetAsc(portfolioId);
 
         // Agrupar transações por Ativo preservando ordem determinística
@@ -118,32 +129,54 @@ public class PortfolioService {
             }
 
             if (currentQty.compareTo(BigDecimal.ZERO) > 0) {
-                BigDecimal currentPrice = resolveAssetPriceResiliently(asset, refreshQuotes, avgPrice);
-                BigDecimal currentGrossValue = currentQty.multiply(currentPrice)
-                        .setScale(FinancialMathEngine.MONEY_SCALE, RoundingMode.HALF_UP);
-
+                boolean isCdbAsset = isCdbPosition(asset, assetTxs);
+                BigDecimal currentPrice;
+                BigDecimal currentGrossValue;
                 BigDecimal investedBrl;
                 BigDecimal grossBrl;
+                FixedIncomeService.CdbValuation cdbValuation = null;
 
-                if (asset.getCurrency() == CurrencyType.USD) {
-                    investedBrl = FinancialMathEngine.convertUsdToBrl(totalCostLocal, usdRate);
-                    grossBrl = FinancialMathEngine.convertUsdToBrl(currentGrossValue, usdRate);
-                    totalEquityNomadUsd = totalEquityNomadUsd.add(currentGrossValue);
-                    totalEquityNomadBrl = totalEquityNomadBrl.add(grossBrl);
-                } else {
-                    investedBrl = totalCostLocal.setScale(FinancialMathEngine.MONEY_SCALE, RoundingMode.HALF_UP);
-                    grossBrl = currentGrossValue;
+                if (isCdbAsset && fixedIncomeService != null) {
+                    cdbValuation = fixedIncomeService.calculatePositionValuation(asset, assetTxs, todayBrt);
+                    investedBrl = cdbValuation.investedAmountBrl().compareTo(BigDecimal.ZERO) > 0
+                            ? cdbValuation.investedAmountBrl()
+                            : totalCostLocal.setScale(FinancialMathEngine.MONEY_SCALE, RoundingMode.HALF_UP);
+                    grossBrl = cdbValuation.grossValueBrl().compareTo(BigDecimal.ZERO) > 0
+                            ? cdbValuation.grossValueBrl()
+                            : investedBrl;
+                    currentGrossValue = grossBrl.setScale(FinancialMathEngine.MONEY_SCALE, RoundingMode.HALF_UP);
+                    currentPrice = grossBrl.divide(currentQty, FinancialMathEngine.MONEY_SCALE, RoundingMode.HALF_UP);
                     totalEquityB3Brl = totalEquityB3Brl.add(grossBrl);
+                } else {
+                    currentPrice = resolveAssetPriceResiliently(asset, refreshQuotes, avgPrice);
+                    currentGrossValue = currentQty.multiply(currentPrice)
+                            .setScale(FinancialMathEngine.MONEY_SCALE, RoundingMode.HALF_UP);
+
+                    if (asset.getCurrency() == CurrencyType.USD) {
+                        investedBrl = FinancialMathEngine.convertUsdToBrl(totalCostLocal, usdRate);
+                        grossBrl = FinancialMathEngine.convertUsdToBrl(currentGrossValue, usdRate);
+                        totalEquityNomadUsd = totalEquityNomadUsd.add(currentGrossValue);
+                        totalEquityNomadBrl = totalEquityNomadBrl.add(grossBrl);
+                    } else {
+                        investedBrl = totalCostLocal.setScale(FinancialMathEngine.MONEY_SCALE, RoundingMode.HALF_UP);
+                        grossBrl = currentGrossValue;
+                        totalEquityB3Brl = totalEquityB3Brl.add(grossBrl);
+                    }
                 }
 
                 BigDecimal profitLossBrl = grossBrl.subtract(investedBrl)
                         .setScale(FinancialMathEngine.DISPLAY_SCALE, RoundingMode.HALF_UP);
-                BigDecimal returnRate = FinancialMathEngine.calculateReturnRate(currentPrice, avgPrice);
+                BigDecimal returnRate = isCdbAsset
+                        ? (investedBrl.compareTo(BigDecimal.ZERO) > 0
+                                ? profitLossBrl.multiply(BigDecimal.valueOf(100))
+                                        .divide(investedBrl, FinancialMathEngine.DISPLAY_SCALE, RoundingMode.HALF_UP)
+                                : BigDecimal.ZERO.setScale(FinancialMathEngine.DISPLAY_SCALE, RoundingMode.HALF_UP))
+                        : FinancialMathEngine.calculateReturnRate(currentPrice, avgPrice);
 
                 totalInvestedBrl = totalInvestedBrl.add(investedBrl);
                 totalGrossEquityBrl = totalGrossEquityBrl.add(grossBrl);
 
-                positions.add(AssetPositionDTO.builder()
+                AssetPositionDTO.AssetPositionDTOBuilder posBuilder = AssetPositionDTO.builder()
                         .assetId(asset.getId())
                         .ticker(asset.getTicker())
                         .name(asset.getName())
@@ -158,8 +191,21 @@ public class PortfolioService {
                         .totalInvestedBrl(investedBrl.setScale(FinancialMathEngine.DISPLAY_SCALE, RoundingMode.HALF_UP))
                         .currentGrossValueBrl(grossBrl.setScale(FinancialMathEngine.DISPLAY_SCALE, RoundingMode.HALF_UP))
                         .profitLossBrl(profitLossBrl)
-                        .returnRatePercent(returnRate)
-                        .build());
+                        .returnRatePercent(returnRate);
+
+                if (cdbValuation != null) {
+                    posBuilder
+                            .fixedIncome(true)
+                            .issuer(asset.getIssuer() != null && !asset.getIssuer().isBlank() ? asset.getIssuer() : asset.getName())
+                            .cdiPercentage(cdbValuation.cdiPercentage())
+                            .purchaseDate(cdbValuation.purchaseDate())
+                            .netValueBrl(cdbValuation.netValueBrl())
+                            .iofAmountBrl(cdbValuation.iofAmountBrl())
+                            .irAmountBrl(cdbValuation.irAmountBrl())
+                            .irRatePercent(cdbValuation.irRatePercent());
+                }
+
+                positions.add(posBuilder.build());
             }
         }
 
@@ -252,6 +298,14 @@ public class PortfolioService {
         return fallbackAvgPrice != null ? fallbackAvgPrice : BigDecimal.ZERO;
     }
 
+    private boolean isCdbPosition(Asset asset, List<Transaction> assetTxs) {
+        if (asset.isFixedIncomeCdb()) {
+            return true;
+        }
+        return asset.getAssetClass() == AssetClass.CASH
+                && assetTxs.stream().anyMatch(tx -> tx.getCdiPercentage() != null && tx.getCdiPercentage().compareTo(BigDecimal.ZERO) > 0);
+    }
+
     @Transactional
     public void removePosition(Long portfolioId, Long assetId) {
         if (!portfolioRepository.existsById(portfolioId)) {
@@ -309,6 +363,7 @@ public class PortfolioService {
                 ? resolveUsdRate(false)
                 : BigDecimal.ONE.setScale(FinancialMathEngine.FX_SCALE, RoundingMode.HALF_UP);
 
+        Transaction lastTx = existing.isEmpty() ? null : existing.get(existing.size() - 1);
         Transaction consolidated = Transaction.builder()
                 .portfolio(portfolio)
                 .asset(asset)
@@ -324,6 +379,10 @@ public class PortfolioService {
                 .notes(request.getNotes() != null && !request.getNotes().isBlank()
                         ? request.getNotes().trim()
                         : "Posição atualizada manualmente")
+                .issuer(lastTx != null && lastTx.getIssuer() != null ? lastTx.getIssuer() : asset.getIssuer())
+                .cdiPercentage(lastTx != null && lastTx.getCdiPercentage() != null ? lastTx.getCdiPercentage() : asset.getCdiPercentage())
+                .purchaseDate(lastTx != null && lastTx.getPurchaseDate() != null ? lastTx.getPurchaseDate() : asset.getPurchaseDate())
+                .investedAmount(asset.isFixedIncomeCdb() ? totalAmount : null)
                 .build();
 
         transactionRepository.save(consolidated);

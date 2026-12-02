@@ -7,6 +7,7 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 
 @Data
 @Builder
@@ -25,4 +26,8 @@ public class TransactionResponseDTO {
     private Instant transactionDate;
     private String broker;
     private String notes;
+    private String issuer;
+    private BigDecimal cdiPercentage;
+    private LocalDate purchaseDate;
+    private BigDecimal investedAmount;
 }
