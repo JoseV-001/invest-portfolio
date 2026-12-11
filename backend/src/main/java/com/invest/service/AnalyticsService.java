@@ -193,8 +193,9 @@ public class AnalyticsService {
         }
 
         List<QuoteHistory> quotes = quoteHistoryRepository.findAllWithAssetOrderByTimestampAsc();
-        List<CurrencyExchangeRate> fxRates = fxRepository.findByFromCurrencyAndToCurrencyOrderByTimestampAsc(
-                CurrencyType.USD, CurrencyType.BRL);
+        List<CurrencyExchangeRate> fxRates = fxRepository.findAllByOrderByTimestampAsc().stream()
+                .filter(fx -> fx.getFromCurrency() == CurrencyType.USD && fx.getToCurrency() == CurrencyType.BRL)
+                .toList();
 
         LocalDate firstTxDate = txs.get(0).getTransactionDate().atZone(BRT_ZONE).toLocalDate();
         LocalDate today = LocalDate.now(BRT_ZONE);

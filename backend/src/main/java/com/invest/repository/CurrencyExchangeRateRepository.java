@@ -15,4 +15,6 @@ public interface CurrencyExchangeRateRepository extends JpaRepository<CurrencyEx
 
     List<CurrencyExchangeRate> findByFromCurrencyAndToCurrencyOrderByTimestampAsc(
             CurrencyType fromCurrency, CurrencyType toCurrency);
+
+    List<CurrencyExchangeRate> findAllByOrderByTimestampAsc();
 }

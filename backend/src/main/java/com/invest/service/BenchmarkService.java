@@ -72,9 +72,10 @@ public class BenchmarkService {
         // 2. Série diária do CDI (100% CDI acumulado via cache cdi_rates)
         List<DailyCdiRate> cdiRates = loadCdiSafely(windowStart, today);
 
-        // 3. Série histórica USD/BRL
-        List<CurrencyExchangeRate> fxRates = fxRepository
-                .findByFromCurrencyAndToCurrencyOrderByTimestampAsc(CurrencyType.USD, CurrencyType.BRL);
+        // 3. Série histórica USD/BRL (filtragem em Java evita erro de cast currency_enum no PostgreSQL)
+        List<CurrencyExchangeRate> fxRates = fxRepository.findAllByOrderByTimestampAsc().stream()
+                .filter(fx -> fx.getFromCurrency() == CurrencyType.USD && fx.getToCurrency() == CurrencyType.BRL)
+                .toList();
         BigDecimal currentUsd = currencyService.getUsdToBrlRate();
         BigDecimal baseUsd = resolveFxAtOrBefore(fxRates, windowStart, currentUsd);
 

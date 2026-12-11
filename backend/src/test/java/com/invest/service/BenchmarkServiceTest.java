@@ -59,7 +59,7 @@ class BenchmarkServiceTest {
 
         when(analyticsService.getPortfolioEvolution(1L)).thenReturn(List.of(pt));
         when(bcbCdiClient.fetchDailyCdiRates(any(), any())).thenReturn(rates);
-        when(fxRepository.findByFromCurrencyAndToCurrencyOrderByTimestampAsc(CurrencyType.USD, CurrencyType.BRL))
+        when(fxRepository.findAllByOrderByTimestampAsc())
                 .thenReturn(List.of());
         when(currencyService.getUsdToBrlRate()).thenReturn(new BigDecimal("5.75"));
 
