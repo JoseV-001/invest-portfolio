@@ -62,6 +62,9 @@ services:
       BRAPI_MIN_INTERVAL_MS: ${BRAPI_MIN_INTERVAL_MS:-400}
       FINNHUB_API_KEY: ${FINNHUB_API_KEY:-}
       TRADING_AGENTS_API_URL: ${TRADING_AGENTS_API_URL:-http://host.docker.internal:8000}
+      AI_ADVISOR_BASE_URL: ${AI_ADVISOR_BASE_URL:-https://api.openai.com/v1}
+      AI_ADVISOR_API_KEY: ${AI_ADVISOR_API_KEY:-}
+      AI_ADVISOR_MODEL: ${AI_ADVISOR_MODEL:-gpt-4o-mini}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:

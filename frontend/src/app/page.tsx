@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   RefreshCw,
   Sparkles,
+  Wallet,
   WifiOff,
   X
 } from 'lucide-react';
@@ -20,6 +21,7 @@ import { AssetAllocationChart } from '../components/AssetAllocationChart';
 import { EquityEvolutionChart } from '../components/EquityEvolutionChart';
 import { RebalancePanel } from '../components/RebalancePanel';
 import { DividendsPanel } from '../components/DividendsPanel';
+import { CashFlowPanel } from '../components/CashFlowPanel';
 import { TransactionsHistoryPanel } from '../components/TransactionsHistoryPanel';
 import { TransactionModal } from '../components/TransactionModal';
 import { EditPositionModal } from '../components/EditPositionModal';
@@ -276,7 +278,7 @@ const DashboardSkeleton: React.FC = () => (
 const AUTO_REFRESH_INTERVAL_MS = 60_000;
 const HIDE_VALUES_STORAGE_KEY = 'invest-portfolio:hide-values';
 
-type DashboardTab = 'overview' | 'rebalance' | 'dividends' | 'transactions';
+type DashboardTab = 'overview' | 'rebalance' | 'dividends' | 'cashflow' | 'transactions';
 
 export default function DashboardPage() {
   const [summary, setSummary] = useState<PortfolioSummary | null>(null);
@@ -450,6 +452,7 @@ export default function DashboardPage() {
             { id: 'overview' as const, label: 'Visão Geral', icon: LayoutDashboard },
             { id: 'rebalance' as const, label: 'Metas & Onde Aportar', icon: Compass },
             { id: 'dividends' as const, label: 'Proventos', icon: Coins },
+            { id: 'cashflow' as const, label: 'Fluxo Mensal', icon: Wallet },
             { id: 'transactions' as const, label: 'Extrato & CSV', icon: History }
           ].map((tab) => {
             const Icon = tab.icon;
@@ -546,6 +549,12 @@ export default function DashboardPage() {
               setModalDefaultType('DIVIDEND');
               setIsModalOpen(true);
             }}
+            onNotify={pushToast}
+          />
+        ) : activeTab === 'cashflow' ? (
+          <CashFlowPanel
+            hideValues={hideValues}
+            refreshSignal={refreshSignal}
             onNotify={pushToast}
           />
         ) : (

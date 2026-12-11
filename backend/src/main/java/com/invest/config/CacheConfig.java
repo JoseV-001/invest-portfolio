@@ -28,7 +28,9 @@ public class CacheConfig {
                 .entryTtl(Duration.ofMinutes(15))
                 .disableCachingNullValues();
         Map<String, RedisCacheConfiguration> perCacheTtl = Map.of(
-                "cdi_rates", defaultConfig.entryTtl(Duration.ofHours(6))
+                "cdi_rates", defaultConfig.entryTtl(Duration.ofHours(6)),
+                "cash_flow_summary", defaultConfig.entryTtl(Duration.ofMinutes(10)),
+                "cash_flow_history", defaultConfig.entryTtl(Duration.ofMinutes(10))
         );
         return RedisCacheManager.builder(connectionFactory)
                 .cacheDefaults(defaultConfig)
@@ -40,9 +42,9 @@ public class CacheConfig {
      * Garante expiração periódica (15 min) mesmo quando o cache em memória (simple) está ativo.
      */
     @Scheduled(fixedRate = 900_000, initialDelay = 900_000)
-    @CacheEvict(value = {"quotes", "currency_rates"}, allEntries = true)
+    @CacheEvict(value = {"quotes", "currency_rates", "cash_flow_summary", "cash_flow_history"}, allEntries = true)
     public void evictCachesPeriodically() {
-        log.debug("Caches 'quotes' e 'currency_rates' invalidados após TTL de 15 minutos.");
+        log.debug("Caches 'quotes', 'currency_rates' e 'cash_flow_*' invalidados periodicamente.");
     }
 
     /**

@@ -223,3 +223,140 @@ export interface AiAnalysisResponse {
   finalTradeDecision: string;
   summary?: AiAnalysisSummary;
 }
+
+export type CashFlowEntryType =
+  | 'INCOME'
+  | 'FIXED_EXPENSE'
+  | 'SUBSCRIPTION'
+  | 'VARIABLE_EXPENSE';
+
+export type CashFlowEntryStatus = 'PAID' | 'PENDING';
+
+export type BudgetAlertLevel = 'HEALTHY' | 'WARNING' | 'CRITICAL' | 'EXCEEDED';
+
+export interface CashFlowEntry {
+  id: number;
+  competence: string;
+  description: string;
+  category: string;
+  entryType: CashFlowEntryType;
+  amount: number;
+  entryDate: string;
+  dueDay?: number | null;
+  status: CashFlowEntryStatus;
+  recurring: boolean;
+  activeRecurrence: boolean;
+  installmentGroupId?: string | null;
+  installmentNumber?: number | null;
+  totalInstallments?: number | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CashFlowEntryRequest {
+  competence: string;
+  description: string;
+  category: string;
+  entryType: CashFlowEntryType;
+  amount: number;
+  entryDate: string;
+  dueDay?: number;
+  status?: CashFlowEntryStatus;
+  recurring?: boolean;
+  activeRecurrence?: boolean;
+  installmentGroupId?: string;
+  installmentNumber?: number;
+  totalInstallments?: number;
+}
+
+export interface CashFlowInstallmentBatchRequest {
+  description: string;
+  category: string;
+  totalAmount: number;
+  installments: number;
+  startCompetence: string;
+  dueDay?: number;
+}
+
+export interface BudgetAlert {
+  level: BudgetAlertLevel;
+  message: string;
+  commitmentPercent: number;
+}
+
+export interface CashFlowCategoryShare {
+  category: string;
+  totalAmount: number;
+  sharePercent: number;
+}
+
+export interface CashFlowSummary {
+  competence: string;
+  totalIncome: number;
+  fixedExpenses: number;
+  subscriptionsTotal: number;
+  variableExpenses: number;
+  totalExpenses: number;
+  totalInvested: number;
+  freeBalance: number;
+  savingsRatePercent: number;
+  commitmentPercent: number;
+  budgetAlert: BudgetAlert;
+  categoryBreakdown: CashFlowCategoryShare[];
+  entries: CashFlowEntry[];
+}
+
+export interface CashFlowHistoryPoint {
+  competence: string;
+  label: string;
+  totalIncome: number;
+  totalExpenses: number;
+  totalInvested: number;
+  freeBalance: number;
+}
+
+export interface CashFlowHistoryResponse {
+  referenceCompetence: string;
+  expensesMoMChangePercent: number;
+  investedMoMChangePercent: number;
+  categoryDistribution: CashFlowCategoryShare[];
+  months: CashFlowHistoryPoint[];
+}
+
+export interface PurchaseSimulationRequest {
+  itemName: string;
+  totalAmount: number;
+  installments: number;
+  reason: string;
+  startCompetence: string;
+}
+
+export interface MonthlyCommitmentProjection {
+  competence: string;
+  estimatedIncome: number;
+  existingExpenses: number;
+  newInstallment: number;
+  projectedTotalExpenses: number;
+  projectedCommitmentPercent: number;
+  projectedFreeBalance: number;
+  alertLevel: BudgetAlertLevel;
+}
+
+export interface PurchaseSimulationResponse {
+  itemName: string;
+  totalAmount: number;
+  installments: number;
+  installmentAmount: number;
+  firstInstallmentAmount: number;
+  incomeImpactPercent: number;
+  currentFreeBalance: number;
+  projectedFreeBalance: number;
+  projectedCommitmentPercent: number;
+  projectedAlertLevel: BudgetAlertLevel;
+  monthlyProjections: MonthlyCommitmentProjection[];
+  irresponsibilityIndex: number;
+  verdict: string;
+  analysis: string;
+  practicalAdvice: string;
+  aiPowered: boolean;
+}

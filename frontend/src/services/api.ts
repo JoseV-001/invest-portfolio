@@ -5,12 +5,19 @@ import {
   AllocationTarget,
   AllocationTargetInput,
   AssetClass,
+  CashFlowEntry,
+  CashFlowEntryRequest,
+  CashFlowHistoryResponse,
+  CashFlowInstallmentBatchRequest,
+  CashFlowSummary,
   CurrencyType,
   DividendSummary,
   MarketType,
   PortfolioEvolutionPoint,
   PortfolioSummary,
   PositionUpdateRequest,
+  PurchaseSimulationRequest,
+  PurchaseSimulationResponse,
   QuoteLookupResponse,
   RebalanceSuggestion,
   TransactionRequest,
@@ -283,6 +290,115 @@ export async function analyzeTickerWithAi(
   });
   if (!res.ok) {
     throw new Error(await extractErrorMessage(res, `Erro ao analisar ${ticker} com TradingAgents`));
+  }
+  return res.json();
+}
+
+export async function fetchCashFlowSummary(competence: string): Promise<CashFlowSummary> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await fetch(
+    `${baseUrl}/cash-flow/summary?competence=${encodeURIComponent(competence)}`,
+    { cache: 'no-store' }
+  );
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao carregar resumo do fluxo mensal'));
+  }
+  return res.json();
+}
+
+export async function fetchCashFlowHistory(
+  months: number = 12,
+  competence?: string
+): Promise<CashFlowHistoryResponse> {
+  const baseUrl = resolveApiBaseUrl();
+  const params = new URLSearchParams({ months: String(months) });
+  if (competence) params.set('competence', competence);
+  const res = await fetch(`${baseUrl}/cash-flow/history?${params.toString()}`, {
+    cache: 'no-store'
+  });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao carregar histórico do fluxo mensal'));
+  }
+  return res.json();
+}
+
+export async function createCashFlowEntry(data: CashFlowEntryRequest): Promise<CashFlowEntry> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await fetch(`${baseUrl}/cash-flow`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao criar lançamento no fluxo mensal'));
+  }
+  return res.json();
+}
+
+export async function updateCashFlowEntry(
+  id: number,
+  data: CashFlowEntryRequest
+): Promise<CashFlowEntry> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await fetch(`${baseUrl}/cash-flow/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao atualizar lançamento no fluxo mensal'));
+  }
+  return res.json();
+}
+
+export async function deleteCashFlowEntry(id: number): Promise<void> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await fetch(`${baseUrl}/cash-flow/${id}`, { method: 'DELETE' });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao remover lançamento do fluxo mensal'));
+  }
+}
+
+export async function cloneRecurringCashFlowEntries(
+  targetCompetence: string
+): Promise<CashFlowEntry[]> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await fetch(
+    `${baseUrl}/cash-flow/clone-recurring?targetCompetence=${encodeURIComponent(targetCompetence)}`,
+    { method: 'POST' }
+  );
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao clonar recorrências do mês anterior'));
+  }
+  return res.json();
+}
+
+export async function createCashFlowInstallments(
+  data: CashFlowInstallmentBatchRequest
+): Promise<CashFlowEntry[]> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await fetch(`${baseUrl}/cash-flow/installments`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao lançar parcelas no orçamento'));
+  }
+  return res.json();
+}
+
+export async function simulatePurchase(
+  data: PurchaseSimulationRequest
+): Promise<PurchaseSimulationResponse> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await fetch(`${baseUrl}/cash-flow/simulate-purchase`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao simular impacto da compra'));
   }
   return res.json();
 }

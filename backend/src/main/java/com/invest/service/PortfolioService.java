@@ -16,6 +16,7 @@ import com.invest.repository.TransactionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -307,6 +308,7 @@ public class PortfolioService {
     }
 
     @Transactional
+    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history"}, allEntries = true)
     public void removePosition(Long portfolioId, Long assetId) {
         if (!portfolioRepository.existsById(portfolioId)) {
             throw new IllegalArgumentException("Portfolio não encontrado com id: " + portfolioId);
@@ -315,6 +317,7 @@ public class PortfolioService {
     }
 
     @Transactional
+    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history"}, allEntries = true)
     public PortfolioSummaryDTO updatePosition(Long portfolioId, Long assetId, PositionUpdateRequestDTO request) {
         Portfolio portfolio = portfolioRepository.findById(portfolioId)
                 .orElseThrow(() -> new IllegalArgumentException("Portfolio não encontrado com id: " + portfolioId));

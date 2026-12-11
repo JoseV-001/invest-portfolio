@@ -11,6 +11,7 @@ import com.invest.dto.TransactionResponseDTO;
 import com.invest.repository.AssetRepository;
 import com.invest.repository.PortfolioRepository;
 import com.invest.repository.TransactionRepository;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,6 +45,7 @@ public class TransactionService {
     }
 
     @Transactional
+    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history"}, allEntries = true)
     public TransactionResponseDTO createTransaction(TransactionRequestDTO request) {
         Portfolio portfolio = portfolioRepository.findById(request.getPortfolioId())
                 .orElseThrow(
@@ -146,6 +148,7 @@ public class TransactionService {
     }
 
     @Transactional
+    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history"}, allEntries = true)
     public List<TransactionResponseDTO> createTransactionsBatch(List<TransactionRequestDTO> requests) {
         if (requests == null || requests.isEmpty()) {
             throw new IllegalArgumentException("Lista de transações vazia para importação.");
@@ -223,6 +226,7 @@ public class TransactionService {
     }
 
     @Transactional
+    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history"}, allEntries = true)
     public void deleteTransaction(Long id) {
         if (!transactionRepository.existsById(id)) {
             throw new IllegalArgumentException("Transação não encontrada: " + id);

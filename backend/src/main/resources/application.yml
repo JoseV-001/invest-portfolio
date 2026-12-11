@@ -36,6 +36,10 @@ app:
       base-url: https://economia.awesomeapi.com.br/last
     bcb:
       base-url: https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados
+    ai-advisor:
+      base-url: ${AI_ADVISOR_BASE_URL:https://api.openai.com/v1}
+      api-key: ${AI_ADVISOR_API_KEY:}
+      model: ${AI_ADVISOR_MODEL:gpt-4o-mini}
   trading-agents:
     base-url: ${TRADING_AGENTS_API_URL:http://localhost:8000}
     connect-timeout-seconds: 10
