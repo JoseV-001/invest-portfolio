@@ -308,7 +308,7 @@ public class PortfolioService {
     }
 
     @Transactional
-    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history"}, allEntries = true)
+    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary", "portfolio_benchmark", "rebalance_targets"}, allEntries = true)
     public void removePosition(Long portfolioId, Long assetId) {
         if (!portfolioRepository.existsById(portfolioId)) {
             throw new IllegalArgumentException("Portfolio não encontrado com id: " + portfolioId);
@@ -317,7 +317,7 @@ public class PortfolioService {
     }
 
     @Transactional
-    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history"}, allEntries = true)
+    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary", "portfolio_benchmark", "rebalance_targets"}, allEntries = true)
     public PortfolioSummaryDTO updatePosition(Long portfolioId, Long assetId, PositionUpdateRequestDTO request) {
         Portfolio portfolio = portfolioRepository.findById(portfolioId)
                 .orElseThrow(() -> new IllegalArgumentException("Portfolio não encontrado com id: " + portfolioId));

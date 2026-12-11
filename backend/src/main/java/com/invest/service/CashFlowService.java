@@ -70,7 +70,7 @@ public class CashFlowService {
     }
 
     @Transactional
-    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history"}, allEntries = true)
+    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary"}, allEntries = true)
     public CashFlowEntryResponseDTO createEntry(CashFlowEntryRequestDTO request) {
         String normalizedCompetence = normalizeCompetence(request.competence());
         boolean recurring = Boolean.TRUE.equals(request.recurring());
@@ -96,7 +96,7 @@ public class CashFlowService {
     }
 
     @Transactional
-    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history"}, allEntries = true)
+    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary"}, allEntries = true)
     public CashFlowEntryResponseDTO updateEntry(Long id, CashFlowEntryRequestDTO request) {
         CashFlowEntry existing = cashFlowEntryRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Lançamento de fluxo não encontrado: " + id));
@@ -124,7 +124,7 @@ public class CashFlowService {
     }
 
     @Transactional
-    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history"}, allEntries = true)
+    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary"}, allEntries = true)
     public void deleteEntry(Long id) {
         if (!cashFlowEntryRepository.existsById(id)) {
             throw new IllegalArgumentException("Lançamento de fluxo não encontrado: " + id);
@@ -137,7 +137,7 @@ public class CashFlowService {
      * Eventual diferença de centavos de arredondamento é somada na 1ª parcela para fechar exatamente totalAmount.
      */
     @Transactional
-    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history"}, allEntries = true)
+    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary"}, allEntries = true)
     public List<CashFlowEntryResponseDTO> createInstallmentsBatch(CashFlowInstallmentBatchRequestDTO request) {
         YearMonth startYm = parseCompetence(request.startCompetence());
         int totalInstallments = request.installments();
@@ -189,7 +189,7 @@ public class CashFlowService {
      * Clona de forma idempotente despesas fixas e assinaturas ativas do mês anterior para targetCompetence.
      */
     @Transactional
-    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history"}, allEntries = true)
+    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary"}, allEntries = true)
     public List<CashFlowEntryResponseDTO> cloneRecurringEntries(String targetCompetence) {
         YearMonth targetYm = parseCompetence(targetCompetence);
         YearMonth previousYm = targetYm.minusMonths(1);

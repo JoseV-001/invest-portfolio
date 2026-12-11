@@ -360,3 +360,68 @@ export interface PurchaseSimulationResponse {
   practicalAdvice: string;
   aiPowered: boolean;
 }
+
+export type DividendType = 'DIVIDEND' | 'JCP' | 'RENDIMENTO' | 'OTHER';
+export type DividendStatus = 'RECEIVED' | 'PROVISIONED';
+
+export interface DividendEntry {
+  id: number;
+  ticker: string;
+  assetClass: AssetClass;
+  dividendType: DividendType;
+  amountBrl: number;
+  originalAmount: number;
+  currency: CurrencyType;
+  paymentDate: string;
+  competence: string;
+  status: DividendStatus;
+}
+
+export interface DividendEntryRequest {
+  ticker: string;
+  assetClass: AssetClass;
+  dividendType: DividendType;
+  originalAmount: number;
+  currency: CurrencyType;
+  paymentDate: string;
+  status?: DividendStatus;
+}
+
+export interface SubscriptionCoverage {
+  competence: string;
+  dividendsMonthBrl: number;
+  averageMonthlyDividendsBrl: number;
+  subscriptionsTotalBrl: number;
+  fixedExpensesTotalBrl: number;
+  coveredAmountBrl: number;
+  remainingToCoverBrl: number;
+  coveragePercent: number;
+  averageCoveragePercent: number;
+}
+
+export interface DividendsOverview {
+  competence: string;
+  receivedMonthBrl: number;
+  provisionedMonthBrl: number;
+  last12MonthsBrl: number;
+  monthlyAverageBrl: number;
+  yieldOnCostPercent: number;
+  subscriptionCoverage: SubscriptionCoverage;
+  entries: DividendEntry[];
+}
+
+export interface BenchmarkPoint {
+  competence: string;
+  label: string;
+  portfolioReturnPercent: number;
+  cdiAccumulatedPercent: number;
+  usdBrlChangePercent: number;
+}
+
+export interface PortfolioBenchmarkResponse {
+  months: number;
+  portfolioTotalReturnPercent: number;
+  cdiTotalReturnPercent: number;
+  usdBrlTotalChangePercent: number;
+  series: BenchmarkPoint[];
+}

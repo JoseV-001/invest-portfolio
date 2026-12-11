@@ -19,6 +19,7 @@ import { SummaryCards } from '../components/SummaryCards';
 import { AssetsTable } from '../components/AssetsTable';
 import { AssetAllocationChart } from '../components/AssetAllocationChart';
 import { EquityEvolutionChart } from '../components/EquityEvolutionChart';
+import { BenchmarkComparisonChart } from '../components/BenchmarkComparisonChart';
 import { RebalancePanel } from '../components/RebalancePanel';
 import { DividendsPanel } from '../components/DividendsPanel';
 import { CashFlowPanel } from '../components/CashFlowPanel';
@@ -510,6 +511,10 @@ export default function DashboardPage() {
         ) : activeTab === 'overview' ? (
           <>
             <SummaryCards summary={summary} hideValues={hideValues} />
+            <BenchmarkComparisonChart
+              portfolioId={summary.portfolioId || 1}
+              refreshSignal={refreshSignal}
+            />
             <EquityEvolutionChart
               points={evolutionPoints}
               hideValues={hideValues}

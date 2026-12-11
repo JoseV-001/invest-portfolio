@@ -5,6 +5,7 @@ import { Calculator, Check, Compass, RefreshCw, Save, Sparkles, Target } from 'l
 import { AllocationTarget, AssetClass, RebalanceSuggestion } from '../types';
 import {
   fetchAllocations,
+  fetchCashFlowSummary,
   fetchRebalanceSuggestion,
   updateAllocations
 } from '../services/api';
@@ -327,6 +328,29 @@ export const RebalancePanel: React.FC<RebalancePanelProps> = ({
           </div>
 
           <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  const now = new Date();
+                  const comp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+                  const cf = await fetchCashFlowSummary(comp);
+                  if (cf.freeBalance > 0) {
+                    const val = cf.freeBalance.toFixed(2);
+                    setContributionInput(val);
+                    await handleCalculateRebalance(cf.freeBalance);
+                    onNotify('success', `Sobra livre de ${formatBrl(cf.freeBalance)} aplicada ao simulador!`);
+                  } else {
+                    onNotify('error', 'A sobra livre do mês atual está zerada ou negativa.');
+                  }
+                } catch {
+                  onNotify('error', 'Não foi possível consultar a sobra livre do Fluxo Mensal.');
+                }
+              }}
+              className="px-3 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-[11px] font-bold text-emerald-300 transition-colors"
+            >
+              Usar Sobra Livre do Mês
+            </button>
             {[500, 1000, 2500, 5000].map((val) => (
               <button
                 key={val}

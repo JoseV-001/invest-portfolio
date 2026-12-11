@@ -6,6 +6,8 @@ import com.invest.domain.model.PortfolioAllocation;
 import com.invest.dto.*;
 import com.invest.repository.PortfolioAllocationRepository;
 import com.invest.repository.PortfolioRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,12 +31,14 @@ public class AllocationService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = "rebalance_targets", key = "#portfolioId")
     public List<AllocationTargetDTO> getAllocations(Long portfolioId) {
         PortfolioSummaryDTO summary = portfolioService.getPortfolioSummary(portfolioId, false);
         return buildAllocationComparison(portfolioId, summary);
     }
 
     @Transactional
+    @CacheEvict(value = "rebalance_targets", allEntries = true)
     public List<AllocationTargetDTO> updateAllocations(Long portfolioId, AllocationTargetsRequestDTO request) {
         Portfolio portfolio = portfolioRepository.findById(portfolioId)
                 .orElseThrow(() -> new IllegalArgumentException("Portfolio não encontrado com id: " + portfolioId));

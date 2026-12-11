@@ -5,6 +5,7 @@ import { Calendar, Coins, Percent, Plus, RefreshCw, TrendingUp } from 'lucide-re
 import { DividendSummary } from '../types';
 import { fetchDividendsSummary } from '../services/api';
 import { ASSET_CLASS_CONFIG, formatBrl, formatNativeCurrency } from '../utils/formatters';
+import { DividendsAgendaSection } from './DividendsAgendaSection';
 
 interface DividendsPanelProps {
   portfolioId?: number;
@@ -82,6 +83,12 @@ export const DividendsPanel: React.FC<DividendsPanelProps> = ({
 
   return (
     <div className="space-y-6">
+      <DividendsAgendaSection
+        hideValues={hideValues}
+        refreshSignal={refreshSignal}
+        onNotify={onNotify}
+      />
+
       {/* Header + CTA */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">

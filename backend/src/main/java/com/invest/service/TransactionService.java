@@ -45,7 +45,7 @@ public class TransactionService {
     }
 
     @Transactional
-    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history"}, allEntries = true)
+    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary", "portfolio_benchmark", "rebalance_targets"}, allEntries = true)
     public TransactionResponseDTO createTransaction(TransactionRequestDTO request) {
         Portfolio portfolio = portfolioRepository.findById(request.getPortfolioId())
                 .orElseThrow(
@@ -148,7 +148,7 @@ public class TransactionService {
     }
 
     @Transactional
-    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history"}, allEntries = true)
+    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary", "portfolio_benchmark", "rebalance_targets"}, allEntries = true)
     public List<TransactionResponseDTO> createTransactionsBatch(List<TransactionRequestDTO> requests) {
         if (requests == null || requests.isEmpty()) {
             throw new IllegalArgumentException("Lista de transações vazia para importação.");
@@ -226,7 +226,7 @@ public class TransactionService {
     }
 
     @Transactional
-    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history"}, allEntries = true)
+    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary", "portfolio_benchmark", "rebalance_targets"}, allEntries = true)
     public void deleteTransaction(Long id) {
         if (!transactionRepository.existsById(id)) {
             throw new IllegalArgumentException("Transação não encontrada: " + id);

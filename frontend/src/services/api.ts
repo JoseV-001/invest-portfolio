@@ -11,8 +11,12 @@ import {
   CashFlowInstallmentBatchRequest,
   CashFlowSummary,
   CurrencyType,
+  DividendEntry,
+  DividendEntryRequest,
+  DividendsOverview,
   DividendSummary,
   MarketType,
+  PortfolioBenchmarkResponse,
   PortfolioEvolutionPoint,
   PortfolioSummary,
   PositionUpdateRequest,
@@ -399,6 +403,54 @@ export async function simulatePurchase(
   });
   if (!res.ok) {
     throw new Error(await extractErrorMessage(res, 'Erro ao simular impacto da compra'));
+  }
+  return res.json();
+}
+
+export async function fetchDividendsOverview(competence: string): Promise<DividendsOverview> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await fetch(
+    `${baseUrl}/dividends/summary?competence=${encodeURIComponent(competence)}`,
+    { cache: 'no-store' }
+  );
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao carregar agenda de proventos'));
+  }
+  return res.json();
+}
+
+export async function createDividendEntry(data: DividendEntryRequest): Promise<DividendEntry> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await fetch(`${baseUrl}/dividends`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao cadastrar provento'));
+  }
+  return res.json();
+}
+
+export async function deleteDividendEntry(id: number): Promise<void> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await fetch(`${baseUrl}/dividends/${id}`, { method: 'DELETE' });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao remover provento'));
+  }
+}
+
+export async function fetchPortfolioBenchmark(
+  months: 6 | 12 = 12,
+  portfolioId: number = 1
+): Promise<PortfolioBenchmarkResponse> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await fetch(
+    `${baseUrl}/portfolio/benchmark?portfolioId=${portfolioId}&months=${months}`,
+    { cache: 'no-store' }
+  );
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao carregar benchmark Carteira vs CDI'));
   }
   return res.json();
 }
