@@ -390,8 +390,10 @@ public class CashFlowService {
     }
 
     private Map<String, BigDecimal> computeInvestedByCompetence(Instant startInclusive, Instant endExclusive) {
-        List<Transaction> buys = transactionRepository.findByTypeAndTransactionDateRange(
-                TransactionType.BUY, startInclusive, endExclusive);
+        List<Transaction> txs = transactionRepository.findByTransactionDateRange(startInclusive, endExclusive);
+        List<Transaction> buys = txs.stream()
+                .filter(tx -> tx.getType() == TransactionType.BUY)
+                .toList();
         if (buys.isEmpty()) {
             return Map.of();
         }

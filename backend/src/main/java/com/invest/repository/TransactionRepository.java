@@ -18,9 +18,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     @Query("SELECT t FROM Transaction t JOIN FETCH t.asset WHERE t.portfolio.id = :portfolioId ORDER BY t.transactionDate ASC")
     List<Transaction> findByPortfolioIdWithAssetAsc(@Param("portfolioId") Long portfolioId);
 
-    @Query("SELECT t FROM Transaction t WHERE t.type = :type AND t.transactionDate >= :startInclusive AND t.transactionDate < :endExclusive")
-    List<Transaction> findByTypeAndTransactionDateRange(
-            @Param("type") TransactionType type,
+    @Query("SELECT t FROM Transaction t WHERE t.transactionDate >= :startInclusive AND t.transactionDate < :endExclusive")
+    List<Transaction> findByTransactionDateRange(
             @Param("startInclusive") Instant startInclusive,
             @Param("endExclusive") Instant endExclusive);
 

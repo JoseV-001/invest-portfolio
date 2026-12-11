@@ -53,7 +53,7 @@ class CashFlowServiceTest {
     void shouldHandleZeroIncomeSafelyWithoutArithmeticException() {
         when(cashFlowEntryRepository.findByCompetenceOrderByEntryDateDescIdDesc("2026-12"))
                 .thenReturn(List.of());
-        when(transactionRepository.findByTypeAndTransactionDateRange(eq(TransactionType.BUY), any(), any()))
+        when(transactionRepository.findByTransactionDateRange(any(), any()))
                 .thenReturn(List.of());
 
         CashFlowSummaryDTO emptySummary = cashFlowService.getSummary("2026-12");
@@ -95,7 +95,7 @@ class CashFlowServiceTest {
 
         when(cashFlowEntryRepository.findByCompetenceOrderByEntryDateDescIdDesc("2026-12"))
                 .thenReturn(List.of(salary, rent, sub));
-        when(transactionRepository.findByTypeAndTransactionDateRange(eq(TransactionType.BUY), any(), any()))
+        when(transactionRepository.findByTransactionDateRange(any(), any()))
                 .thenReturn(List.of(buyBrl));
 
         CashFlowSummaryDTO summary = cashFlowService.getSummary("2026-12");
