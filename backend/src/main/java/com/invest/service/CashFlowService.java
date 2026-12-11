@@ -4,6 +4,7 @@ import com.invest.domain.enums.BudgetAlertLevel;
 import com.invest.domain.enums.CashFlowEntryStatus;
 import com.invest.domain.enums.CashFlowEntryType;
 import com.invest.domain.enums.CurrencyType;
+import com.invest.domain.enums.InstallmentInterestMode;
 import com.invest.domain.enums.TransactionType;
 import com.invest.domain.model.CashFlowEntry;
 import com.invest.domain.model.Transaction;
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -141,10 +143,11 @@ public class CashFlowService {
     public List<CashFlowEntryResponseDTO> createInstallmentsBatch(CashFlowInstallmentBatchRequestDTO request) {
         YearMonth startYm = parseCompetence(request.startCompetence());
         int totalInstallments = request.installments();
-        BigDecimal totalAmount = request.totalAmount().setScale(2, RoundingMode.HALF_UP);
-        BigDecimal baseInstallment = totalAmount.divide(BigDecimal.valueOf(totalInstallments), 2, RoundingMode.HALF_UP);
-        BigDecimal remainder = totalAmount.subtract(baseInstallment.multiply(BigDecimal.valueOf(totalInstallments)));
-        BigDecimal firstInstallment = baseInstallment.add(remainder);
+        BigDecimal[] amounts = calculateInstallmentAmounts(
+                request.totalAmount(), totalInstallments, request.interestMode(), request.interestRate());
+        BigDecimal baseInstallment = amounts[0];
+        BigDecimal firstInstallment = amounts[1];
+        CashFlowEntryStatus firstStatus = request.status() != null ? request.status() : CashFlowEntryStatus.PENDING;
 
         String groupId = UUID.randomUUID().toString();
         int targetDay = request.dueDay() != null ? request.dueDay() : LocalDate.now(BRT).getDayOfMonth();
@@ -170,7 +173,7 @@ public class CashFlowService {
                     .amount(amount)
                     .entryDate(ym.atDay(clampedDay))
                     .dueDay(clampedDay)
-                    .status(CashFlowEntryStatus.PENDING)
+                    .status(installmentNumber == 1 ? firstStatus : CashFlowEntryStatus.PENDING)
                     .recurring(false)
                     .activeRecurrence(false)
                     .installmentGroupId(groupId)
@@ -183,6 +186,50 @@ public class CashFlowService {
                 .stream()
                 .map(this::mapToDTO)
                 .toList();
+    }
+
+    /**
+     * Retorna [parcelaBase, primeiraParcela]. Juros: NONE/0 divide o total; MONTHLY_COMPOUND usa Tabela Price
+     * (PMT arredondado a 2 casas, todas as parcelas iguais); TOTAL_PERCENT aplica acréscimo sobre o total.
+     */
+    static BigDecimal[] calculateInstallmentAmounts(
+            BigDecimal rawTotal, int n, InstallmentInterestMode mode, BigDecimal rate) {
+        MathContext mc = MathContext.DECIMAL128;
+        BigDecimal total = rawTotal.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal safeRate = rate != null ? rate : BigDecimal.ZERO;
+        InstallmentInterestMode safeMode = mode != null ? mode : InstallmentInterestMode.NONE;
+        BigDecimal bigN = BigDecimal.valueOf(n);
+
+        if (safeMode == InstallmentInterestMode.MONTHLY_COMPOUND && safeRate.signum() > 0) {
+            BigDecimal i = safeRate.divide(HUNDRED, mc);
+            BigDecimal factor = BigDecimal.ONE.add(i).pow(n, mc);
+            BigDecimal pmt = total.multiply(i.multiply(factor, mc), mc)
+                    .divide(factor.subtract(BigDecimal.ONE), mc)
+                    .setScale(2, RoundingMode.HALF_UP);
+            return new BigDecimal[]{pmt, pmt};
+        }
+
+        if (safeMode == InstallmentInterestMode.TOTAL_PERCENT && safeRate.signum() > 0) {
+            total = total.multiply(BigDecimal.ONE.add(safeRate.divide(HUNDRED, mc)), mc)
+                    .setScale(2, RoundingMode.HALF_UP);
+        }
+
+        BigDecimal base = total.divide(bigN, 2, RoundingMode.HALF_UP);
+        BigDecimal remainder = total.subtract(base.multiply(bigN));
+        return new BigDecimal[]{base, base.add(remainder).setScale(2, RoundingMode.HALF_UP)};
+    }
+
+    @Transactional
+    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary"}, allEntries = true)
+    public int deleteInstallmentGroup(String groupId) {
+        if (groupId == null || groupId.isBlank()) {
+            throw new IllegalArgumentException("Grupo de parcelas inválido.");
+        }
+        long deleted = cashFlowEntryRepository.deleteByInstallmentGroupId(groupId.trim());
+        if (deleted == 0) {
+            throw new IllegalArgumentException("Parcelamento não encontrado: " + groupId);
+        }
+        return (int) deleted;
     }
 
     /**
@@ -228,10 +275,10 @@ public class CashFlowService {
     }
 
     @Transactional(readOnly = true)
-    @Cacheable(value = "cash_flow_summary", key = "#competence")
-    public CashFlowSummaryDTO getSummary(String competence) {
+    @Cacheable(value = "cash_flow_summary", key = "#competence + '_' + #includePortfolio")
+    public CashFlowSummaryDTO getSummary(String competence, boolean includePortfolio) {
         YearMonth ym = parseCompetence(competence);
-        return computeSummaryInternal(ym);
+        return computeSummaryInternal(ym, includePortfolio);
     }
 
     @Transactional(readOnly = true)
@@ -264,7 +311,7 @@ public class CashFlowService {
             BigDecimal income = sumByType(monthEntries, CashFlowEntryType.INCOME);
             BigDecimal expenses = sumExpenses(monthEntries);
             BigDecimal invested = investedByComp.getOrDefault(key, ZERO_DISPLAY);
-            BigDecimal freeBalance = income.subtract(expenses).subtract(invested).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal freeBalance = income.subtract(expenses).setScale(2, RoundingMode.HALF_UP);
 
             points.add(new CashFlowHistoryPointDTO(
                     key,
@@ -301,7 +348,7 @@ public class CashFlowService {
     /**
      * Helper interno chamado diretamente sem self-invocation de @Cacheable.
      */
-    private CashFlowSummaryDTO computeSummaryInternal(YearMonth ym) {
+    private CashFlowSummaryDTO computeSummaryInternal(YearMonth ym, boolean includePortfolio) {
         String comp = ym.toString();
         List<CashFlowEntry> entries = cashFlowEntryRepository.findByCompetenceOrderByEntryDateDescIdDesc(comp);
 
@@ -314,11 +361,12 @@ public class CashFlowService {
 
         Instant monthStart = ym.atDay(1).atStartOfDay(BRT).toInstant();
         Instant monthEnd = ym.plusMonths(1).atDay(1).atStartOfDay(BRT).toInstant();
-        BigDecimal totalInvested = computeInvestedByCompetence(monthStart, monthEnd)
-                .getOrDefault(comp, ZERO_DISPLAY);
+        BigDecimal totalInvested = includePortfolio
+                ? computeInvestedByCompetence(monthStart, monthEnd).getOrDefault(comp, ZERO_DISPLAY)
+                : ZERO_DISPLAY;
 
-        BigDecimal freeBalance = totalIncome.subtract(totalExpenses).subtract(totalInvested)
-                .setScale(2, RoundingMode.HALF_UP);
+        BigDecimal freeBalance = totalIncome.subtract(totalExpenses).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal balanceAfterInvestments = freeBalance.subtract(totalInvested).setScale(2, RoundingMode.HALF_UP);
 
         BigDecimal commitmentPercent;
         BigDecimal savingsRatePercent;
@@ -330,7 +378,7 @@ public class CashFlowService {
         } else {
             commitmentPercent = totalExpenses.multiply(HUNDRED)
                     .divide(totalIncome, 2, RoundingMode.HALF_UP);
-            BigDecimal savedAndFree = totalInvested.add(freeBalance.max(BigDecimal.ZERO));
+            BigDecimal savedAndFree = totalInvested.add(balanceAfterInvestments.max(BigDecimal.ZERO));
             savingsRatePercent = savedAndFree.multiply(HUNDRED)
                     .divide(totalIncome, 2, RoundingMode.HALF_UP);
         }
@@ -348,6 +396,7 @@ public class CashFlowService {
                 totalExpenses,
                 totalInvested,
                 freeBalance,
+                balanceAfterInvestments,
                 savingsRatePercent,
                 commitmentPercent,
                 budgetAlert,

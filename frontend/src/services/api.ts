@@ -298,10 +298,13 @@ export async function analyzeTickerWithAi(
   return res.json();
 }
 
-export async function fetchCashFlowSummary(competence: string): Promise<CashFlowSummary> {
+export async function fetchCashFlowSummary(
+  competence: string,
+  includePortfolio: boolean = true
+): Promise<CashFlowSummary> {
   const baseUrl = resolveApiBaseUrl();
   const res = await fetch(
-    `${baseUrl}/cash-flow/summary?competence=${encodeURIComponent(competence)}`,
+    `${baseUrl}/cash-flow/summary?competence=${encodeURIComponent(competence)}&includePortfolio=${includePortfolio}`,
     { cache: 'no-store' }
   );
   if (!res.ok) {
@@ -360,6 +363,16 @@ export async function deleteCashFlowEntry(id: number): Promise<void> {
   const res = await fetch(`${baseUrl}/cash-flow/${id}`, { method: 'DELETE' });
   if (!res.ok) {
     throw new Error(await extractErrorMessage(res, 'Erro ao remover lançamento do fluxo mensal'));
+  }
+}
+
+export async function deleteCashFlowInstallmentGroup(groupId: string): Promise<void> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await fetch(`${baseUrl}/cash-flow/installments/${encodeURIComponent(groupId)}`, {
+    method: 'DELETE'
+  });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao excluir parcelamento'));
   }
 }
 

@@ -6,8 +6,12 @@ import {
   CashFlowEntry,
   CashFlowEntryRequest,
   CashFlowEntryStatus,
-  CashFlowEntryType
+  CashFlowEntryType,
+  CashFlowInstallmentBatchRequest,
+  InstallmentInterestMode
 } from '../types';
+import { formatBrl } from '../utils/formatters';
+import { formatCompetenceLabel, previewInstallments } from '../utils/installments';
 
 interface CashFlowEntryModalProps {
   isOpen: boolean;
@@ -15,6 +19,7 @@ interface CashFlowEntryModalProps {
   editingEntry: CashFlowEntry | null;
   onClose: () => void;
   onSave: (data: CashFlowEntryRequest, editingId?: number) => Promise<void>;
+  onSaveInstallments: (data: CashFlowInstallmentBatchRequest) => Promise<void>;
 }
 
 const ENTRY_TYPE_OPTIONS: { value: CashFlowEntryType; label: string }[] = [
@@ -36,7 +41,8 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
   competence,
   editingEntry,
   onClose,
-  onSave
+  onSave,
+  onSaveInstallments
 }) => {
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('Moradia');
@@ -49,6 +55,26 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
   const [activeRecurrence, setActiveRecurrence] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [installmentPurchase, setInstallmentPurchase] = useState(false);
+  const [installmentCount, setInstallmentCount] = useState('2');
+  const [withInterest, setWithInterest] = useState(false);
+  const [interestMode, setInterestMode] = useState<InstallmentInterestMode>('MONTHLY_COMPOUND');
+  const [interestRate, setInterestRate] = useState('');
+
+  const canInstall = !editingEntry && entryType !== 'INCOME';
+  const parsedInstallments = parseInt(installmentCount, 10);
+  const parsedRate = parseFloat(interestRate.replace(',', '.'));
+  const installmentStartCompetence = entryDate.length >= 7 ? entryDate.slice(0, 7) : competence;
+  const preview =
+    canInstall && installmentPurchase
+      ? previewInstallments(
+          parseFloat(amount.replace(',', '.')),
+          parsedInstallments,
+          withInterest ? interestMode : 'NONE',
+          withInterest && !isNaN(parsedRate) ? parsedRate : 0,
+          installmentStartCompetence
+        )
+      : null;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -73,6 +99,11 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
       setRecurring(true);
       setActiveRecurrence(true);
     }
+    setInstallmentPurchase(false);
+    setInstallmentCount('2');
+    setWithInterest(false);
+    setInterestMode('MONTHLY_COMPOUND');
+    setInterestRate('');
     setError('');
   }, [isOpen, editingEntry, competence]);
 
@@ -96,6 +127,38 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
     }
 
     const parsedDueDay = parseInt(dueDay, 10);
+
+    if (canInstall && installmentPurchase) {
+      if (!Number.isInteger(parsedInstallments) || parsedInstallments < 2 || parsedInstallments > 48) {
+        setError('Informe entre 2 e 48 parcelas.');
+        return;
+      }
+      if (withInterest && (isNaN(parsedRate) || parsedRate <= 0)) {
+        setError('Informe uma taxa de juros maior que zero.');
+        return;
+      }
+      try {
+        setLoading(true);
+        await onSaveInstallments({
+          description: description.trim(),
+          category: category.trim(),
+          totalAmount: Number(parsedAmount.toFixed(2)),
+          installments: parsedInstallments,
+          startCompetence: installmentStartCompetence,
+          dueDay: parseInt(entryDate.slice(8, 10), 10) || undefined,
+          status,
+          interestMode: withInterest ? interestMode : 'NONE',
+          interestRate: withInterest ? Number(parsedRate.toFixed(4)) : 0
+        });
+        onClose();
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : 'Erro ao salvar parcelamento.');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
     try {
       setLoading(true);
       await onSave(
@@ -244,11 +307,29 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
               <input
                 type="checkbox"
                 checked={recurring}
-                onChange={(e) => setRecurring(e.target.checked)}
+                onChange={(e) => {
+                  setRecurring(e.target.checked);
+                  if (e.target.checked) setInstallmentPurchase(false);
+                }}
                 className="rounded border-slate-700 bg-slate-900 text-emerald-500 focus:ring-emerald-500"
               />
               <span>Recorrente mensal</span>
             </label>
+
+            {canInstall && (
+              <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={installmentPurchase}
+                  onChange={(e) => {
+                    setInstallmentPurchase(e.target.checked);
+                    if (e.target.checked) setRecurring(false);
+                  }}
+                  className="rounded border-slate-700 bg-slate-900 text-emerald-500 focus:ring-emerald-500"
+                />
+                <span>Compra parcelada</span>
+              </label>
+            )}
 
             {recurring && (
               <div className="flex items-center gap-3">
@@ -276,6 +357,76 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
               </div>
             )}
           </div>
+
+          {canInstall && installmentPurchase && (
+            <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-3">
+              <div className="flex flex-wrap items-center gap-4">
+                <label className="inline-flex items-center gap-2 text-xs text-slate-300">
+                  <span>Parcelas (vezes)</span>
+                  <input
+                    type="number"
+                    min={2}
+                    max={48}
+                    value={installmentCount}
+                    onChange={(e) => setInstallmentCount(e.target.value)}
+                    className="w-16 px-2 py-1 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white text-center"
+                  />
+                </label>
+                <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={withInterest}
+                    onChange={(e) => setWithInterest(e.target.checked)}
+                    className="rounded border-slate-700 bg-slate-900 text-emerald-500"
+                  />
+                  <span>Com juros</span>
+                </label>
+              </div>
+
+              {withInterest && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <select
+                    value={interestMode}
+                    onChange={(e) => setInterestMode(e.target.value as InstallmentInterestMode)}
+                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white"
+                  >
+                    <option value="MONTHLY_COMPOUND">% ao mês (Tabela Price)</option>
+                    <option value="TOTAL_PERCENT">% total</option>
+                  </select>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={interestRate}
+                    onChange={(e) => {
+                      if (/^[0-9]*[.,]?[0-9]{0,4}$/.test(e.target.value)) setInterestRate(e.target.value);
+                    }}
+                    placeholder="Taxa (%)"
+                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white tabular-nums"
+                  />
+                </div>
+              )}
+
+              {preview && Number.isInteger(parsedInstallments) && parsedInstallments >= 2 ? (
+                <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/25 p-3 text-xs text-emerald-100 space-y-1 tabular-nums">
+                  <div className="font-bold">
+                    {parsedInstallments}x de {formatBrl(preview.otherInstallment)}
+                    {preview.firstInstallment !== preview.otherInstallment &&
+                      ` (1ª parcela ${formatBrl(preview.firstInstallment)})`}
+                  </div>
+                  <div>Total final: {formatBrl(preview.total)}</div>
+                  {preview.interestPaid > 0 && <div>Juros pagos: {formatBrl(preview.interestPaid)}</div>}
+                  <div>
+                    Competências: {formatCompetenceLabel(preview.firstCompetence)} até{' '}
+                    {formatCompetenceLabel(preview.lastCompetence)}
+                  </div>
+                </div>
+              ) : (
+                <div className="text-[11px] text-slate-500">
+                  Informe o valor total e o número de parcelas para ver a prévia.
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-800/80">
             <button

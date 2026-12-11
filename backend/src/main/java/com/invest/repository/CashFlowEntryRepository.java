@@ -27,4 +27,6 @@ public interface CashFlowEntryRepository extends JpaRepository<CashFlowEntry, Lo
             CashFlowEntryType entryType,
             BigDecimal amount
     );
+
+    long deleteByInstallmentGroupId(String installmentGroupId);
 }

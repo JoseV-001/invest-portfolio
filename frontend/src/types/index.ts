@@ -276,7 +276,12 @@ export interface CashFlowInstallmentBatchRequest {
   installments: number;
   startCompetence: string;
   dueDay?: number;
+  status?: CashFlowEntryStatus;
+  interestMode?: InstallmentInterestMode;
+  interestRate?: number;
 }
+
+export type InstallmentInterestMode = 'NONE' | 'MONTHLY_COMPOUND' | 'TOTAL_PERCENT';
 
 export interface BudgetAlert {
   level: BudgetAlertLevel;
@@ -299,6 +304,7 @@ export interface CashFlowSummary {
   totalExpenses: number;
   totalInvested: number;
   freeBalance: number;
+  balanceAfterInvestments: number;
   savingsRatePercent: number;
   commitmentPercent: number;
   budgetAlert: BudgetAlert;

@@ -13,6 +13,7 @@ public record CashFlowSummaryDTO(
         BigDecimal totalExpenses,
         BigDecimal totalInvested,
         BigDecimal freeBalance,
+        BigDecimal balanceAfterInvestments,
         BigDecimal savingsRatePercent,
         BigDecimal commitmentPercent,
         BudgetAlertDTO budgetAlert,

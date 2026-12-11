@@ -20,12 +20,15 @@ import {
   CashFlowEntryRequest,
   CashFlowEntryType,
   CashFlowHistoryResponse,
+  CashFlowInstallmentBatchRequest,
   CashFlowSummary
 } from '../types';
 import {
   cloneRecurringCashFlowEntries,
   createCashFlowEntry,
+  createCashFlowInstallments,
   deleteCashFlowEntry,
+  deleteCashFlowInstallmentGroup,
   fetchCashFlowHistory,
   fetchCashFlowSummary,
   updateCashFlowEntry
@@ -79,13 +82,15 @@ export const CashFlowPanel: React.FC<CashFlowPanelProps> = ({
   const [editingEntry, setEditingEntry] = useState<CashFlowEntry | null>(null);
   const [isSimulatorOpen, setIsSimulatorOpen] = useState(false);
   const [cloning, setCloning] = useState(false);
+  const [showPortfolio, setShowPortfolio] = useState(true);
+  const [deductInvestments, setDeductInvestments] = useState(false);
 
   const loadCashFlow = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
       const [sumData, histData] = await Promise.all([
-        fetchCashFlowSummary(competence),
+        fetchCashFlowSummary(competence, showPortfolio),
         fetchCashFlowHistory(12, competence)
       ]);
       setSummary(sumData);
@@ -95,7 +100,7 @@ export const CashFlowPanel: React.FC<CashFlowPanelProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [competence]);
+  }, [competence, showPortfolio]);
 
   useEffect(() => {
     loadCashFlow();
@@ -116,6 +121,30 @@ export const CashFlowPanel: React.FC<CashFlowPanelProps> = ({
       onNotify('success', 'Lançamento adicionado ao fluxo mensal.');
     }
     await loadCashFlow();
+  };
+
+  const displayedFreeBalance = summary
+    ? deductInvestments
+      ? summary.balanceAfterInvestments
+      : summary.freeBalance
+    : 0;
+
+  const handleSaveInstallments = async (data: CashFlowInstallmentBatchRequest) => {
+    const created = await createCashFlowInstallments(data);
+    onNotify('success', `Parcelamento lançado em ${created.length} competência(s).`);
+    await loadCashFlow();
+  };
+
+  const handleDeleteInstallmentGroup = async (entry: CashFlowEntry) => {
+    if (!entry.installmentGroupId) return;
+    if (!window.confirm(`Excluir TODAS as parcelas de "${entry.description}"?`)) return;
+    try {
+      await deleteCashFlowInstallmentGroup(entry.installmentGroupId);
+      onNotify('success', 'Parcelamento excluído por completo.');
+      await loadCashFlow();
+    } catch (err: unknown) {
+      onNotify('error', err instanceof Error ? err.message : 'Erro ao excluir parcelamento.');
+    }
   };
 
   const handleToggleStatus = async (entry: CashFlowEntry) => {
@@ -227,6 +256,27 @@ export const CashFlowPanel: React.FC<CashFlowPanelProps> = ({
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center gap-4 px-1 text-xs text-slate-300">
+        <label className="inline-flex items-center gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={showPortfolio}
+            onChange={(e) => setShowPortfolio(e.target.checked)}
+            className="rounded border-slate-700 bg-slate-900 text-emerald-500"
+          />
+          <span>Exibir aportes da carteira</span>
+        </label>
+        <label className="inline-flex items-center gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={deductInvestments}
+            onChange={(e) => setDeductInvestments(e.target.checked)}
+            className="rounded border-slate-700 bg-slate-900 text-emerald-500"
+          />
+          <span>Descontar aportes da Sobra Livre</span>
+        </label>
+      </div>
+
       {/* Estado de Erro */}
       {error && (
         <div className="rounded-2xl bg-rose-500/10 border border-rose-500/35 p-4 flex items-center justify-between gap-3 text-xs text-rose-200">
@@ -309,23 +359,32 @@ export const CashFlowPanel: React.FC<CashFlowPanelProps> = ({
                 </div>
               </div>
 
+              {showPortfolio && (
               <div className="rounded-2xl bg-slate-900/75 border border-slate-800 p-4">
                 <div className="text-[11px] text-slate-400">Aportes na Carteira</div>
                 <div className="text-lg font-extrabold text-sky-300 mt-1 tabular-nums">
                   {hideValues ? MASKED : formatBrl(summary.totalInvested)}
                 </div>
-                <div className="text-[10px] text-slate-500 mt-0.5">Sincronizado automaticamente</div>
+                <div className="text-[10px] text-slate-500 mt-0.5">Compras do mês (data da operação)</div>
               </div>
+              )}
 
               <div className="col-span-2 lg:col-span-1 rounded-2xl bg-slate-900/75 border border-slate-800 p-4">
                 <div className="text-[11px] text-slate-400">Sobra Livre</div>
                 <div
                   className={`text-lg font-extrabold mt-1 tabular-nums ${
-                    summary.freeBalance >= 0 ? 'text-white' : 'text-rose-400'
+                    displayedFreeBalance >= 0 ? 'text-white' : 'text-rose-400'
                   }`}
                 >
-                  {hideValues ? MASKED : formatBrl(summary.freeBalance)}
+                  {hideValues ? MASKED : formatBrl(displayedFreeBalance)}
                 </div>
+                {showPortfolio && (
+                  <div className="text-[10px] text-slate-500 mt-0.5 tabular-nums">
+                    {deductInvestments
+                      ? 'Após aportes (renda - gastos - aportes)'
+                      : `Após aportes: ${hideValues ? '••' : formatBrl(summary.balanceAfterInvestments)}`}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -383,6 +442,11 @@ export const CashFlowPanel: React.FC<CashFlowPanelProps> = ({
                           <td className="py-3 px-4 font-semibold text-white">
                             <div className="flex items-center gap-1.5">
                               <span>{entry.description}</span>
+                              {entry.installmentGroupId && entry.installmentNumber && entry.totalInstallments && (
+                                <span className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">
+                                  Parcela {entry.installmentNumber}/{entry.totalInstallments}
+                                </span>
+                              )}
                               {entry.recurring && (
                                 <Repeat
                                   className="w-3 h-3 text-purple-400"
@@ -445,6 +509,16 @@ export const CashFlowPanel: React.FC<CashFlowPanelProps> = ({
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
+                              {entry.installmentGroupId && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteInstallmentGroup(entry)}
+                                  className="px-1.5 py-1 rounded-lg text-[10px] font-semibold text-rose-300 hover:bg-rose-500/10 border border-rose-500/25"
+                                  title="Excluir todo o parcelamento"
+                                >
+                                  Excluir tudo
+                                </button>
+                              )}
                             </div>
                           </td>
                         </tr>
@@ -464,6 +538,7 @@ export const CashFlowPanel: React.FC<CashFlowPanelProps> = ({
         editingEntry={editingEntry}
         onClose={() => setIsEntryModalOpen(false)}
         onSave={handleSaveEntry}
+        onSaveInstallments={handleSaveInstallments}
       />
 
       <PurchaseSimulatorModal

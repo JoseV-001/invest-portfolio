@@ -1,5 +1,7 @@
 package com.invest.dto;
 
+import com.invest.domain.enums.CashFlowEntryStatus;
+import com.invest.domain.enums.InstallmentInterestMode;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
@@ -28,5 +30,13 @@ public record CashFlowInstallmentBatchRequestDTO(
 
         @Min(value = 1, message = "dueDay deve ser entre 1 e 31")
         @Max(value = 31, message = "dueDay deve ser entre 1 e 31")
-        Integer dueDay
+        Integer dueDay,
+
+        CashFlowEntryStatus status,
+
+        InstallmentInterestMode interestMode,
+
+        @DecimalMin(value = "0", message = "interestRate deve ser >= 0")
+        @DecimalMax(value = "1000", message = "interestRate deve ser <= 1000")
+        BigDecimal interestRate
 ) {}

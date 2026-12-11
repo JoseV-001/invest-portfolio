@@ -67,6 +67,12 @@ public class CashFlowController {
                 .body(cashFlowService.createInstallmentsBatch(request));
     }
 
+    @DeleteMapping("/installments/{groupId}")
+    public ResponseEntity<Void> deleteInstallmentGroup(@PathVariable String groupId) {
+        cashFlowService.deleteInstallmentGroup(groupId);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/clone-recurring")
     public ResponseEntity<List<CashFlowEntryResponseDTO>> cloneRecurring(
             @RequestParam String targetCompetence) {
@@ -76,9 +82,10 @@ public class CashFlowController {
 
     @GetMapping("/summary")
     public ResponseEntity<CashFlowSummaryDTO> getSummary(
-            @RequestParam(required = false) String competence) {
+            @RequestParam(required = false) String competence,
+            @RequestParam(defaultValue = "true") boolean includePortfolio) {
         String resolved = resolveCompetence(competence);
-        return ResponseEntity.ok(cashFlowService.getSummary(resolved));
+        return ResponseEntity.ok(cashFlowService.getSummary(resolved, includePortfolio));
     }
 
     @GetMapping("/history")
