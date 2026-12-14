@@ -12,7 +12,9 @@ import com.invest.dto.CashFlowEntryResponseDTO;
 import com.invest.dto.CashFlowInstallmentBatchRequestDTO;
 import com.invest.dto.CashFlowSummaryDTO;
 import com.invest.repository.CashFlowEntryRepository;
+import com.invest.domain.model.User;
 import com.invest.repository.TransactionRepository;
+import com.invest.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -43,21 +45,24 @@ class CashFlowServiceTest {
     @Mock
     private CurrencyService currencyService;
 
+    @Mock
+    private UserRepository userRepository;
+
     private CashFlowService cashFlowService;
 
     @BeforeEach
     void setUp() {
-        cashFlowService = new CashFlowService(cashFlowEntryRepository, transactionRepository, currencyService);
+        cashFlowService = new CashFlowService(cashFlowEntryRepository, transactionRepository, currencyService, userRepository);
     }
 
     @Test
     void shouldHandleZeroIncomeSafelyWithoutArithmeticException() {
-        when(cashFlowEntryRepository.findByCompetenceOrderByEntryDateDescIdDesc("2026-12"))
+        when(cashFlowEntryRepository.findByUserIdAndCompetenceOrderByEntryDateDescIdDesc(1L, "2026-12"))
                 .thenReturn(List.of());
-        when(transactionRepository.findByTransactionDateRange(any(), any()))
+        when(transactionRepository.findByOwnerIdAndTransactionDateRange(eq(1L), any(), any()))
                 .thenReturn(List.of());
 
-        CashFlowSummaryDTO emptySummary = cashFlowService.getSummary("2026-12", true);
+        CashFlowSummaryDTO emptySummary = cashFlowService.getSummary(1L, "2026-12", true);
         assertThat(emptySummary.commitmentPercent()).isEqualByComparingTo("0.00");
         assertThat(emptySummary.budgetAlert().level()).isEqualTo(BudgetAlertLevel.HEALTHY);
 
@@ -66,10 +71,10 @@ class CashFlowServiceTest {
                 .entryType(CashFlowEntryType.FIXED_EXPENSE).amount(new BigDecimal("1500.00"))
                 .entryDate(LocalDate.of(2026, 12, 5)).status(CashFlowEntryStatus.PENDING)
                 .build();
-        when(cashFlowEntryRepository.findByCompetenceOrderByEntryDateDescIdDesc("2026-12"))
+        when(cashFlowEntryRepository.findByUserIdAndCompetenceOrderByEntryDateDescIdDesc(1L, "2026-12"))
                 .thenReturn(List.of(expenseOnly));
 
-        CashFlowSummaryDTO exceededSummary = cashFlowService.getSummary("2026-12", true);
+        CashFlowSummaryDTO exceededSummary = cashFlowService.getSummary(1L, "2026-12", true);
         assertThat(exceededSummary.commitmentPercent()).isEqualByComparingTo("100.00");
         assertThat(exceededSummary.budgetAlert().level()).isEqualTo(BudgetAlertLevel.EXCEEDED);
     }
@@ -94,19 +99,19 @@ class CashFlowServiceTest {
                 .totalAmount(new BigDecimal("1500.00"))
                 .transactionDate(Instant.parse("2026-12-05T15:00:00Z")).build();
 
-        when(cashFlowEntryRepository.findByCompetenceOrderByEntryDateDescIdDesc("2026-12"))
+        when(cashFlowEntryRepository.findByUserIdAndCompetenceOrderByEntryDateDescIdDesc(1L, "2026-12"))
                 .thenReturn(List.of(salary, rent, sub));
-        when(transactionRepository.findByTransactionDateRange(any(), any()))
+        when(transactionRepository.findByOwnerIdAndTransactionDateRange(eq(1L), any(), any()))
                 .thenReturn(List.of(buyBrl));
 
-        CashFlowSummaryDTO summary = cashFlowService.getSummary("2026-12", true);
+        CashFlowSummaryDTO summary = cashFlowService.getSummary(1L, "2026-12", true);
 
         assertThat(summary.totalIncome()).isEqualByComparingTo("10000.00");
         assertThat(summary.totalExpenses()).isEqualByComparingTo("7500.00");
         assertThat(summary.totalInvested()).isEqualByComparingTo("1500.00");
         assertThat(summary.freeBalance()).isEqualByComparingTo("2500.00");
         assertThat(summary.balanceAfterInvestments()).isEqualByComparingTo("1000.00");
-        assertThat(cashFlowService.getSummary("2026-12", false).totalInvested()).isEqualByComparingTo("0.00");
+        assertThat(cashFlowService.getSummary(1L, "2026-12", false).totalInvested()).isEqualByComparingTo("0.00");
         assertThat(summary.commitmentPercent()).isEqualByComparingTo("75.00");
         assertThat(summary.budgetAlert().level()).isEqualTo(BudgetAlertLevel.WARNING);
         assertThat(summary.budgetAlert().message()).contains("75.00%");
@@ -123,7 +128,7 @@ class CashFlowServiceTest {
 
         when(cashFlowEntryRepository.saveAll(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        List<CashFlowEntryResponseDTO> saved = cashFlowService.createInstallmentsBatch(req);
+        List<CashFlowEntryResponseDTO> saved = cashFlowService.createInstallmentsBatch(1L, req);
 
         assertThat(saved).hasSize(3);
         assertThat(saved.get(0).competence()).isEqualTo("2026-12");
@@ -144,14 +149,14 @@ class CashFlowServiceTest {
                 .entryDate(LocalDate.of(2026, 11, 10)).dueDay(10)
                 .recurring(true).activeRecurrence(true).build();
 
-        when(cashFlowEntryRepository.findByCompetenceAndRecurringTrueAndActiveRecurrenceTrueAndEntryTypeIn(
-                eq("2026-11"), any())).thenReturn(List.of(netflix));
-        when(cashFlowEntryRepository.existsByCompetenceAndDescriptionIgnoreCaseAndEntryTypeAndAmount(
-                "2026-12", "Netflix", CashFlowEntryType.SUBSCRIPTION, new BigDecimal("55.90")))
+        when(cashFlowEntryRepository.findByUserIdAndCompetenceAndRecurringTrueAndActiveRecurrenceTrueAndEntryTypeIn(
+                eq(1L), eq("2026-11"), any())).thenReturn(List.of(netflix));
+        when(cashFlowEntryRepository.existsByUserIdAndCompetenceAndDescriptionIgnoreCaseAndEntryTypeAndAmount(
+                1L, "2026-12", "Netflix", CashFlowEntryType.SUBSCRIPTION, new BigDecimal("55.90")))
                 .thenReturn(false);
         when(cashFlowEntryRepository.save(any(CashFlowEntry.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        List<CashFlowEntryResponseDTO> cloned = cashFlowService.cloneRecurringEntries("2026-12");
+        List<CashFlowEntryResponseDTO> cloned = cashFlowService.cloneRecurringEntries(1L, "2026-12");
 
         assertThat(cloned).hasSize(1);
         assertThat(cloned.get(0).competence()).isEqualTo("2026-12");
@@ -164,7 +169,7 @@ class CashFlowServiceTest {
 
     private List<CashFlowEntryResponseDTO> saveBatch(BigDecimal total, int n, InstallmentInterestMode mode, String rate, CashFlowEntryStatus status) {
         when(cashFlowEntryRepository.saveAll(any())).thenAnswer(inv -> inv.getArgument(0));
-        return cashFlowService.createInstallmentsBatch(new CashFlowInstallmentBatchRequestDTO(
+        return cashFlowService.createInstallmentsBatch(1L, new CashFlowInstallmentBatchRequestDTO(
                 "Sofa", "Casa", total, n, "2026-01", 31, status, mode, rate == null ? null : new BigDecimal(rate)));
     }
 
@@ -178,10 +183,10 @@ class CashFlowServiceTest {
                 .type(TransactionType.BUY).currency(CurrencyType.BRL)
                 .totalAmount(new BigDecimal("400.00"))
                 .transactionDate(Instant.parse("2026-12-05T15:00:00Z")).build();
-        when(cashFlowEntryRepository.findByCompetenceOrderByEntryDateDescIdDesc("2026-12")).thenReturn(List.of(salary));
-        when(transactionRepository.findByTransactionDateRange(any(), any())).thenReturn(List.of(buy));
+        when(cashFlowEntryRepository.findByUserIdAndCompetenceOrderByEntryDateDescIdDesc(1L, "2026-12")).thenReturn(List.of(salary));
+        when(transactionRepository.findByOwnerIdAndTransactionDateRange(eq(1L), any(), any())).thenReturn(List.of(buy));
 
-        CashFlowSummaryDTO s = cashFlowService.getSummary("2026-12", true);
+        CashFlowSummaryDTO s = cashFlowService.getSummary(1L, "2026-12", true);
         assertThat(s.freeBalance()).isEqualByComparingTo("1500.00");
         assertThat(s.balanceAfterInvestments()).isEqualByComparingTo("1100.00");
         assertThat(s.budgetAlert().level()).isEqualTo(BudgetAlertLevel.HEALTHY);
@@ -217,12 +222,12 @@ class CashFlowServiceTest {
 
     @Test
     void shouldDeleteInstallmentGroupInBatchAndRejectUnknownGroup() {
-        when(cashFlowEntryRepository.deleteByInstallmentGroupId("g-1")).thenReturn(3L);
-        assertThat(cashFlowService.deleteInstallmentGroup("g-1")).isEqualTo(3);
-        verify(cashFlowEntryRepository).deleteByInstallmentGroupId("g-1");
+        when(cashFlowEntryRepository.deleteByUserIdAndInstallmentGroupId(1L, "g-1")).thenReturn(3L);
+        assertThat(cashFlowService.deleteInstallmentGroup(1L, "g-1")).isEqualTo(3);
+        verify(cashFlowEntryRepository).deleteByUserIdAndInstallmentGroupId(1L, "g-1");
 
-        when(cashFlowEntryRepository.deleteByInstallmentGroupId("nope")).thenReturn(0L);
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> cashFlowService.deleteInstallmentGroup("nope"))
+        when(cashFlowEntryRepository.deleteByUserIdAndInstallmentGroupId(1L, "nope")).thenReturn(0L);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> cashFlowService.deleteInstallmentGroup(1L, "nope"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

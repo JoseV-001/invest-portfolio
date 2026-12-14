@@ -5,6 +5,7 @@ import com.invest.domain.enums.CurrencyType;
 import com.invest.domain.enums.DividendStatus;
 import com.invest.domain.model.CashFlowEntry;
 import com.invest.domain.model.DividendEntry;
+import com.invest.domain.model.User;
 import com.invest.dto.DividendEntryRequestDTO;
 import com.invest.dto.DividendEntryResponseDTO;
 import com.invest.dto.DividendsOverviewDTO;
@@ -12,6 +13,7 @@ import com.invest.dto.PortfolioSummaryDTO;
 import com.invest.dto.SubscriptionCoverageDTO;
 import com.invest.repository.CashFlowEntryRepository;
 import com.invest.repository.DividendEntryRepository;
+import com.invest.repository.UserRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -36,28 +38,31 @@ public class DividendService {
     private final CurrencyService currencyService;
     private final PortfolioService portfolioService;
     private final CashFlowEntryRepository cashFlowEntryRepository;
+    private final UserRepository userRepository;
 
     public DividendService(
             DividendEntryRepository dividendEntryRepository,
             CurrencyService currencyService,
             PortfolioService portfolioService,
-            CashFlowEntryRepository cashFlowEntryRepository) {
+            CashFlowEntryRepository cashFlowEntryRepository,
+            UserRepository userRepository) {
         this.dividendEntryRepository = dividendEntryRepository;
         this.currencyService = currencyService;
         this.portfolioService = portfolioService;
         this.cashFlowEntryRepository = cashFlowEntryRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional(readOnly = true)
-    public List<DividendEntryResponseDTO> listEntries(String competence) {
+    public List<DividendEntryResponseDTO> listEntries(Long userId, String competence) {
         if (competence == null || competence.isBlank()) {
-            return dividendEntryRepository.findAllByOrderByPaymentDateDescIdDesc()
+            return dividendEntryRepository.findByUserIdOrderByPaymentDateDescIdDesc(userId)
                     .stream()
                     .map(this::mapToDTO)
                     .toList();
         }
         String normalized = parseCompetence(competence).toString();
-        return dividendEntryRepository.findByCompetenceOrderByPaymentDateDescIdDesc(normalized)
+        return dividendEntryRepository.findByUserIdAndCompetenceOrderByPaymentDateDescIdDesc(userId, normalized)
                 .stream()
                 .map(this::mapToDTO)
                 .toList();
@@ -65,12 +70,14 @@ public class DividendService {
 
     @Transactional
     @CacheEvict(value = "dividends_summary", allEntries = true)
-    public DividendEntryResponseDTO createEntry(DividendEntryRequestDTO request) {
+    public DividendEntryResponseDTO createEntry(Long userId, DividendEntryRequestDTO request) {
+        User owner = userRepository.getReferenceById(userId);
         BigDecimal original = request.originalAmount().setScale(FinancialMathEngine.MONEY_SCALE, RoundingMode.HALF_UP);
         BigDecimal amountBrl = convertToBrl(original, request.currency());
         String competence = YearMonth.from(request.paymentDate()).toString();
 
         DividendEntry entry = DividendEntry.builder()
+                .user(owner)
                 .ticker(request.ticker().trim().toUpperCase())
                 .assetClass(request.assetClass())
                 .dividendType(request.dividendType())
@@ -87,9 +94,12 @@ public class DividendService {
 
     @Transactional
     @CacheEvict(value = "dividends_summary", allEntries = true)
-    public DividendEntryResponseDTO updateEntry(Long id, DividendEntryRequestDTO request) {
+    public DividendEntryResponseDTO updateEntry(Long userId, Long id, DividendEntryRequestDTO request) {
         DividendEntry existing = dividendEntryRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Provento não encontrado: " + id));
+        if (existing.getUser() == null || !existing.getUser().getId().equals(userId)) {
+            throw new SecurityException("Acesso negado a este provento.");
+        }
 
         BigDecimal original = request.originalAmount().setScale(FinancialMathEngine.MONEY_SCALE, RoundingMode.HALF_UP);
         BigDecimal amountBrl = convertToBrl(original, request.currency());
@@ -111,16 +121,18 @@ public class DividendService {
 
     @Transactional
     @CacheEvict(value = "dividends_summary", allEntries = true)
-    public void deleteEntry(Long id) {
-        if (!dividendEntryRepository.existsById(id)) {
-            throw new IllegalArgumentException("Provento não encontrado: " + id);
+    public void deleteEntry(Long userId, Long id) {
+        DividendEntry existing = dividendEntryRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Provento não encontrado: " + id));
+        if (existing.getUser() == null || !existing.getUser().getId().equals(userId)) {
+            throw new SecurityException("Acesso negado a este provento.");
         }
         dividendEntryRepository.deleteById(id);
     }
 
     @Transactional(readOnly = true)
-    @Cacheable(value = "dividends_summary", key = "#competence")
-    public DividendsOverviewDTO getSummary(String competence) {
+    @Cacheable(value = "dividends_summary", key = "#userId + '_' + #competence")
+    public DividendsOverviewDTO getSummary(Long userId, String competence) {
         YearMonth refYm = parseCompetence(competence);
         String refComp = refYm.toString();
 
@@ -130,7 +142,7 @@ public class DividendService {
         }
 
         List<DividendEntry> last12Entries = dividendEntryRepository
-                .findByCompetenceInOrderByPaymentDateDescIdDesc(last12Competences);
+                .findByUserIdAndCompetenceInOrderByPaymentDateDescIdDesc(userId, last12Competences);
         List<DividendEntry> monthEntries = last12Entries.stream()
                 .filter(e -> refComp.equals(e.getCompetence()))
                 .toList();
@@ -157,7 +169,7 @@ public class DividendService {
 
         BigDecimal totalInvestedBrl = BigDecimal.ZERO;
         try {
-            PortfolioSummaryDTO portfolioSummary = portfolioService.getPortfolioSummary(1L, false);
+            PortfolioSummaryDTO portfolioSummary = portfolioService.getPortfolioSummaryForUser(userId, null, false);
             if (portfolioSummary != null && portfolioSummary.getTotalInvestedBrl() != null) {
                 totalInvestedBrl = portfolioSummary.getTotalInvestedBrl();
             }
@@ -170,7 +182,7 @@ public class DividendService {
                 : ZERO_DISPLAY;
 
         // Cobertura de Assinaturas cruzando com CashFlowEntry da mesma competência
-        List<CashFlowEntry> cashFlowEntries = cashFlowEntryRepository.findByCompetenceOrderByEntryDateDescIdDesc(refComp);
+        List<CashFlowEntry> cashFlowEntries = cashFlowEntryRepository.findByUserIdAndCompetenceOrderByEntryDateDescIdDesc(userId, refComp);
         BigDecimal subscriptionsTotal = cashFlowEntries.stream()
                 .filter(e -> e.getEntryType() == CashFlowEntryType.SUBSCRIPTION)
                 .map(CashFlowEntry::getAmount)

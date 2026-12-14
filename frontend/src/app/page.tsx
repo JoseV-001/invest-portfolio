@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -36,9 +37,14 @@ import {
   TransactionType
 } from '../types';
 import {
+  AuthUser,
+  clearAuthSession,
+  fetchCurrentUser,
   fetchPortfolioEvolution,
   fetchPortfolioSummary,
   createTransaction,
+  getAuthToken,
+  getStoredUser,
   updatePosition,
   removePosition
 } from '../services/api';
@@ -287,6 +293,9 @@ function getCurrentCompetence(): string {
 }
 
 export default function DashboardPage() {
+  const router = useRouter();
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+  const [authReady, setAuthReady] = useState<boolean>(false);
   const [summary, setSummary] = useState<PortfolioSummary | null>(null);
   const [evolutionPoints, setEvolutionPoints] = useState<PortfolioEvolutionPoint[]>([]);
   const [evolutionLoading, setEvolutionLoading] = useState<boolean>(false);
@@ -387,6 +396,26 @@ export default function DashboardPage() {
   );
 
   useEffect(() => {
+    const token = getAuthToken();
+    if (!token) {
+      router.replace('/login');
+      return;
+    }
+    const stored = getStoredUser();
+    if (stored) {
+      setCurrentUser(stored);
+    }
+    setAuthReady(true);
+    fetchCurrentUser()
+      .then((u) => setCurrentUser(u))
+      .catch(() => {
+        clearAuthSession();
+        router.replace('/login');
+      });
+  }, [router]);
+
+  useEffect(() => {
+    if (!authReady) return;
     loadData(false, false);
 
     const intervalId = setInterval(() => {
@@ -450,6 +479,11 @@ export default function DashboardPage() {
         }}
         onRefresh={() => loadData(true, true)}
         isLoading={isRefreshing}
+        userName={currentUser?.name}
+        onLogout={() => {
+          clearAuthSession();
+          router.replace('/login');
+        }}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">

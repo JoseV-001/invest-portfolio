@@ -21,6 +21,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -49,7 +50,7 @@ class PurchaseSimulatorServiceTest {
                 .entryType(CashFlowEntryType.FIXED_EXPENSE).amount(new BigDecimal("3500.00"))
                 .entryDate(LocalDate.of(2026, 12, 5)).recurring(true).activeRecurrence(true).build();
 
-        when(cashFlowEntryRepository.findByCompetenceInOrderByCompetenceAscEntryDateAsc(any()))
+        when(cashFlowEntryRepository.findByUserIdAndCompetenceInOrderByCompetenceAscEntryDateAsc(eq(1L), any()))
                 .thenReturn(List.of(income, fixed));
 
         PurchaseSimulationRequestDTO req = new PurchaseSimulationRequestDTO(
@@ -60,7 +61,7 @@ class PurchaseSimulatorServiceTest {
                 "2026-12"
         );
 
-        PurchaseSimulationResponseDTO res = purchaseSimulatorService.simulatePurchase(req);
+        PurchaseSimulationResponseDTO res = purchaseSimulatorService.simulatePurchase(1L, req);
 
         assertThat(res.installmentAmount()).isEqualByComparingTo("1000.00");
         assertThat(res.incomeImpactPercent()).isEqualByComparingTo("20.00");

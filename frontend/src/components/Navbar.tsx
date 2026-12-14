@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Clock, DollarSign, Eye, EyeOff, PieChart, Plus, RefreshCw, Sparkles, WifiOff } from 'lucide-react';
+import { Clock, DollarSign, Eye, EyeOff, LogOut, PieChart, Plus, RefreshCw, Sparkles, User as UserIcon, WifiOff } from 'lucide-react';
 import { formatTimestampPtBr } from '../utils/formatters';
 
 interface NavbarProps {
@@ -14,6 +14,8 @@ interface NavbarProps {
   onNewTransaction: () => void;
   onRefresh: () => void;
   isLoading?: boolean;
+  userName?: string;
+  onLogout?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -25,7 +27,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenAiCopilot,
   onNewTransaction,
   onRefresh,
-  isLoading = false
+  isLoading = false,
+  userName,
+  onLogout
 }) => {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-xl supports-[backdrop-filter]:bg-slate-950/65 shadow-lg shadow-black/20">
@@ -144,6 +148,26 @@ export const Navbar: React.FC<NavbarProps> = ({
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Novo Lançamento</span>
           </button>
+
+          {userName && (
+            <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
+              <span className="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-300 font-medium">
+                <UserIcon className="w-3.5 h-3.5 text-emerald-400" />
+                {userName}
+              </span>
+              {onLogout && (
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-rose-500/15 border border-slate-800 hover:border-rose-500/35 text-xs text-slate-300 hover:text-rose-300 transition"
+                  title="Sair"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Sair</span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </header>

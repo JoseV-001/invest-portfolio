@@ -15,4 +15,12 @@ public interface DividendEntryRepository extends JpaRepository<DividendEntry, Lo
     List<DividendEntry> findByCompetenceInOrderByPaymentDateDescIdDesc(Collection<String> competences);
 
     List<DividendEntry> findAllByOrderByPaymentDateDescIdDesc();
+
+    List<DividendEntry> findByUserIsNull();
+
+    List<DividendEntry> findByUserIdAndCompetenceOrderByPaymentDateDescIdDesc(Long userId, String competence);
+
+    List<DividendEntry> findByUserIdAndCompetenceInOrderByPaymentDateDescIdDesc(Long userId, Collection<String> competences);
+
+    List<DividendEntry> findByUserIdOrderByPaymentDateDescIdDesc(Long userId);
 }

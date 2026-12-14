@@ -7,6 +7,7 @@ import com.invest.dto.CashFlowInstallmentBatchRequestDTO;
 import com.invest.dto.CashFlowSummaryDTO;
 import com.invest.dto.PurchaseSimulationRequestDTO;
 import com.invest.dto.PurchaseSimulationResponseDTO;
+import com.invest.security.CurrentUserProvider;
 import com.invest.service.CashFlowService;
 import com.invest.service.PurchaseSimulatorService;
 import jakarta.validation.Valid;
@@ -26,37 +27,41 @@ public class CashFlowController {
 
     private final CashFlowService cashFlowService;
     private final PurchaseSimulatorService purchaseSimulatorService;
+    private final CurrentUserProvider currentUserProvider;
 
     public CashFlowController(
             CashFlowService cashFlowService,
-            PurchaseSimulatorService purchaseSimulatorService) {
+            PurchaseSimulatorService purchaseSimulatorService,
+            CurrentUserProvider currentUserProvider) {
         this.cashFlowService = cashFlowService;
         this.purchaseSimulatorService = purchaseSimulatorService;
+        this.currentUserProvider = currentUserProvider;
     }
 
     @GetMapping
     public ResponseEntity<List<CashFlowEntryResponseDTO>> listEntries(
             @RequestParam(required = false) String competence) {
         String resolved = resolveCompetence(competence);
-        return ResponseEntity.ok(cashFlowService.listByCompetence(resolved));
+        return ResponseEntity.ok(cashFlowService.listByCompetence(currentUserProvider.getCurrentUserId(), resolved));
     }
 
     @PostMapping
     public ResponseEntity<CashFlowEntryResponseDTO> createEntry(
             @Valid @RequestBody CashFlowEntryRequestDTO request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(cashFlowService.createEntry(request));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(cashFlowService.createEntry(currentUserProvider.getCurrentUserId(), request));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<CashFlowEntryResponseDTO> updateEntry(
             @PathVariable Long id,
             @Valid @RequestBody CashFlowEntryRequestDTO request) {
-        return ResponseEntity.ok(cashFlowService.updateEntry(id, request));
+        return ResponseEntity.ok(cashFlowService.updateEntry(currentUserProvider.getCurrentUserId(), id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEntry(@PathVariable Long id) {
-        cashFlowService.deleteEntry(id);
+        cashFlowService.deleteEntry(currentUserProvider.getCurrentUserId(), id);
         return ResponseEntity.noContent().build();
     }
 
@@ -64,12 +69,12 @@ public class CashFlowController {
     public ResponseEntity<List<CashFlowEntryResponseDTO>> createInstallmentsBatch(
             @Valid @RequestBody CashFlowInstallmentBatchRequestDTO request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(cashFlowService.createInstallmentsBatch(request));
+                .body(cashFlowService.createInstallmentsBatch(currentUserProvider.getCurrentUserId(), request));
     }
 
     @DeleteMapping("/installments/{groupId}")
     public ResponseEntity<Void> deleteInstallmentGroup(@PathVariable String groupId) {
-        cashFlowService.deleteInstallmentGroup(groupId);
+        cashFlowService.deleteInstallmentGroup(currentUserProvider.getCurrentUserId(), groupId);
         return ResponseEntity.noContent().build();
     }
 
@@ -77,7 +82,7 @@ public class CashFlowController {
     public ResponseEntity<List<CashFlowEntryResponseDTO>> cloneRecurring(
             @RequestParam String targetCompetence) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(cashFlowService.cloneRecurringEntries(targetCompetence));
+                .body(cashFlowService.cloneRecurringEntries(currentUserProvider.getCurrentUserId(), targetCompetence));
     }
 
     @GetMapping("/summary")
@@ -85,7 +90,7 @@ public class CashFlowController {
             @RequestParam(required = false) String competence,
             @RequestParam(defaultValue = "true") boolean includePortfolio) {
         String resolved = resolveCompetence(competence);
-        return ResponseEntity.ok(cashFlowService.getSummary(resolved, includePortfolio));
+        return ResponseEntity.ok(cashFlowService.getSummary(currentUserProvider.getCurrentUserId(), resolved, includePortfolio));
     }
 
     @GetMapping("/history")
@@ -93,13 +98,13 @@ public class CashFlowController {
             @RequestParam(defaultValue = "12") int months,
             @RequestParam(required = false) String competence) {
         String resolved = resolveCompetence(competence);
-        return ResponseEntity.ok(cashFlowService.getHistory(months, resolved));
+        return ResponseEntity.ok(cashFlowService.getHistory(currentUserProvider.getCurrentUserId(), months, resolved));
     }
 
     @PostMapping("/simulate-purchase")
     public ResponseEntity<PurchaseSimulationResponseDTO> simulatePurchase(
             @Valid @RequestBody PurchaseSimulationRequestDTO request) {
-        return ResponseEntity.ok(purchaseSimulatorService.simulatePurchase(request));
+        return ResponseEntity.ok(purchaseSimulatorService.simulatePurchase(currentUserProvider.getCurrentUserId(), request));
     }
 
     private String resolveCompetence(String raw) {

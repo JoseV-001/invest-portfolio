@@ -29,4 +29,26 @@ public interface CashFlowEntryRepository extends JpaRepository<CashFlowEntry, Lo
     );
 
     long deleteByInstallmentGroupId(String installmentGroupId);
+
+    List<CashFlowEntry> findByUserIsNull();
+
+    List<CashFlowEntry> findByUserIdAndCompetenceOrderByEntryDateDescIdDesc(Long userId, String competence);
+
+    List<CashFlowEntry> findByUserIdAndCompetenceInOrderByCompetenceAscEntryDateAsc(Long userId, Collection<String> competences);
+
+    List<CashFlowEntry> findByUserIdAndCompetenceAndRecurringTrueAndActiveRecurrenceTrueAndEntryTypeIn(
+            Long userId,
+            String competence,
+            Collection<CashFlowEntryType> entryTypes
+    );
+
+    boolean existsByUserIdAndCompetenceAndDescriptionIgnoreCaseAndEntryTypeAndAmount(
+            Long userId,
+            String competence,
+            String description,
+            CashFlowEntryType entryType,
+            BigDecimal amount
+    );
+
+    long deleteByUserIdAndInstallmentGroupId(Long userId, String installmentGroupId);
 }

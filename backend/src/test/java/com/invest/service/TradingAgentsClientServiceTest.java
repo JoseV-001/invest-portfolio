@@ -26,6 +26,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -117,9 +118,9 @@ class TradingAgentsClientServiceTest {
                 .installmentGroupId("grp-1").installmentNumber(2).totalInstallments(3)
                 .build();
 
-        when(portfolioService.getPortfolioSummary(1L, false)).thenReturn(portfolioSummary);
-        when(cashFlowService.getSummary("2026-12", true)).thenReturn(cashFlowSummary);
-        when(cashFlowEntryRepository.findByCompetenceInOrderByCompetenceAscEntryDateAsc(anyCollection()))
+        when(portfolioService.getPortfolioSummaryForUser(1L, 1L, false)).thenReturn(portfolioSummary);
+        when(cashFlowService.getSummary(1L, "2026-12", true)).thenReturn(cashFlowSummary);
+        when(cashFlowEntryRepository.findByUserIdAndCompetenceInOrderByCompetenceAscEntryDateAsc(eq(1L), anyCollection()))
                 .thenReturn(List.of(janParcel));
 
         AiChatRequestDTO request = new AiChatRequestDTO();
@@ -127,7 +128,7 @@ class TradingAgentsClientServiceTest {
         request.setCompetence("2026-12");
         request.setMessage("Posso parcelar uma compra de 1200 em 3x?");
 
-        Map<String, Object> payload = tradingAgentsClientService.buildChatPayload(request);
+        Map<String, Object> payload = tradingAgentsClientService.buildChatPayload(1L, request);
         Map<String, Object> portfolioContext = (Map<String, Object>) payload.get("portfolio_context");
         Map<String, Object> fluxoMensal = (Map<String, Object>) portfolioContext.get("fluxoMensal");
         String fluxoTexto = (String) portfolioContext.get("fluxoMensalTexto");

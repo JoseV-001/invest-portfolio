@@ -23,6 +23,10 @@ public class Portfolio {
     @Column(name = "user_id", nullable = false)
     private UUID userId;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_user_id")
+    private User owner;
+
     @Column(nullable = false, length = 100)
     private String name;
 

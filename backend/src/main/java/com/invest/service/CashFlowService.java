@@ -8,6 +8,7 @@ import com.invest.domain.enums.InstallmentInterestMode;
 import com.invest.domain.enums.TransactionType;
 import com.invest.domain.model.CashFlowEntry;
 import com.invest.domain.model.Transaction;
+import com.invest.domain.model.User;
 import com.invest.dto.BudgetAlertDTO;
 import com.invest.dto.CashFlowCategoryShareDTO;
 import com.invest.dto.CashFlowEntryRequestDTO;
@@ -18,6 +19,7 @@ import com.invest.dto.CashFlowInstallmentBatchRequestDTO;
 import com.invest.dto.CashFlowSummaryDTO;
 import com.invest.repository.CashFlowEntryRepository;
 import com.invest.repository.TransactionRepository;
+import com.invest.repository.UserRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -52,20 +54,23 @@ public class CashFlowService {
     private final CashFlowEntryRepository cashFlowEntryRepository;
     private final TransactionRepository transactionRepository;
     private final CurrencyService currencyService;
+    private final UserRepository userRepository;
 
     public CashFlowService(
             CashFlowEntryRepository cashFlowEntryRepository,
             TransactionRepository transactionRepository,
-            CurrencyService currencyService) {
+            CurrencyService currencyService,
+            UserRepository userRepository) {
         this.cashFlowEntryRepository = cashFlowEntryRepository;
         this.transactionRepository = transactionRepository;
         this.currencyService = currencyService;
+        this.userRepository = userRepository;
     }
 
     @Transactional(readOnly = true)
-    public List<CashFlowEntryResponseDTO> listByCompetence(String competence) {
+    public List<CashFlowEntryResponseDTO> listByCompetence(Long userId, String competence) {
         String normalized = normalizeCompetence(competence);
-        return cashFlowEntryRepository.findByCompetenceOrderByEntryDateDescIdDesc(normalized)
+        return cashFlowEntryRepository.findByUserIdAndCompetenceOrderByEntryDateDescIdDesc(userId, normalized)
                 .stream()
                 .map(this::mapToDTO)
                 .toList();
@@ -73,12 +78,14 @@ public class CashFlowService {
 
     @Transactional
     @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary"}, allEntries = true)
-    public CashFlowEntryResponseDTO createEntry(CashFlowEntryRequestDTO request) {
+    public CashFlowEntryResponseDTO createEntry(Long userId, CashFlowEntryRequestDTO request) {
+        User owner = userRepository.getReferenceById(userId);
         String normalizedCompetence = normalizeCompetence(request.competence());
         boolean recurring = Boolean.TRUE.equals(request.recurring());
         boolean activeRecurrence = recurring && (request.activeRecurrence() == null || request.activeRecurrence());
 
         CashFlowEntry entry = CashFlowEntry.builder()
+                .user(owner)
                 .competence(normalizedCompetence)
                 .description(request.description().trim())
                 .category(request.category().trim())
@@ -99,9 +106,12 @@ public class CashFlowService {
 
     @Transactional
     @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary"}, allEntries = true)
-    public CashFlowEntryResponseDTO updateEntry(Long id, CashFlowEntryRequestDTO request) {
+    public CashFlowEntryResponseDTO updateEntry(Long userId, Long id, CashFlowEntryRequestDTO request) {
         CashFlowEntry existing = cashFlowEntryRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Lançamento de fluxo não encontrado: " + id));
+        if (existing.getUser() == null || !existing.getUser().getId().equals(userId)) {
+            throw new SecurityException("Acesso negado a este lançamento.");
+        }
 
         boolean recurring = Boolean.TRUE.equals(request.recurring());
         boolean activeRecurrence = recurring && (request.activeRecurrence() == null || request.activeRecurrence());
@@ -127,9 +137,11 @@ public class CashFlowService {
 
     @Transactional
     @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary"}, allEntries = true)
-    public void deleteEntry(Long id) {
-        if (!cashFlowEntryRepository.existsById(id)) {
-            throw new IllegalArgumentException("Lançamento de fluxo não encontrado: " + id);
+    public void deleteEntry(Long userId, Long id) {
+        CashFlowEntry existing = cashFlowEntryRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Lançamento de fluxo não encontrado: " + id));
+        if (existing.getUser() == null || !existing.getUser().getId().equals(userId)) {
+            throw new SecurityException("Acesso negado a este lançamento.");
         }
         cashFlowEntryRepository.deleteById(id);
     }
@@ -140,7 +152,8 @@ public class CashFlowService {
      */
     @Transactional
     @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary"}, allEntries = true)
-    public List<CashFlowEntryResponseDTO> createInstallmentsBatch(CashFlowInstallmentBatchRequestDTO request) {
+    public List<CashFlowEntryResponseDTO> createInstallmentsBatch(Long userId, CashFlowInstallmentBatchRequestDTO request) {
+        User owner = userRepository.getReferenceById(userId);
         YearMonth startYm = parseCompetence(request.startCompetence());
         int totalInstallments = request.installments();
         BigDecimal[] amounts = calculateInstallmentAmounts(
@@ -166,6 +179,7 @@ public class CashFlowService {
                     : baseDesc;
 
             toSave.add(CashFlowEntry.builder()
+                    .user(owner)
                     .competence(ym.toString())
                     .description(labelDesc.length() > 160 ? labelDesc.substring(0, 160) : labelDesc)
                     .category(category)
@@ -221,11 +235,11 @@ public class CashFlowService {
 
     @Transactional
     @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary"}, allEntries = true)
-    public int deleteInstallmentGroup(String groupId) {
+    public int deleteInstallmentGroup(Long userId, String groupId) {
         if (groupId == null || groupId.isBlank()) {
             throw new IllegalArgumentException("Grupo de parcelas inválido.");
         }
-        long deleted = cashFlowEntryRepository.deleteByInstallmentGroupId(groupId.trim());
+        long deleted = cashFlowEntryRepository.deleteByUserIdAndInstallmentGroupId(userId, groupId.trim());
         if (deleted == 0) {
             throw new IllegalArgumentException("Parcelamento não encontrado: " + groupId);
         }
@@ -237,18 +251,19 @@ public class CashFlowService {
      */
     @Transactional
     @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary"}, allEntries = true)
-    public List<CashFlowEntryResponseDTO> cloneRecurringEntries(String targetCompetence) {
+    public List<CashFlowEntryResponseDTO> cloneRecurringEntries(Long userId, String targetCompetence) {
+        User owner = userRepository.getReferenceById(userId);
         YearMonth targetYm = parseCompetence(targetCompetence);
         YearMonth previousYm = targetYm.minusMonths(1);
 
         List<CashFlowEntry> previousRecurring = cashFlowEntryRepository
-                .findByCompetenceAndRecurringTrueAndActiveRecurrenceTrueAndEntryTypeIn(
-                        previousYm.toString(), RECURRING_EXPENSE_TYPES);
+                .findByUserIdAndCompetenceAndRecurringTrueAndActiveRecurrenceTrueAndEntryTypeIn(
+                        userId, previousYm.toString(), RECURRING_EXPENSE_TYPES);
 
         List<CashFlowEntry> created = new ArrayList<>();
         for (CashFlowEntry source : previousRecurring) {
-            boolean alreadyExists = cashFlowEntryRepository.existsByCompetenceAndDescriptionIgnoreCaseAndEntryTypeAndAmount(
-                    targetYm.toString(), source.getDescription(), source.getEntryType(), source.getAmount());
+            boolean alreadyExists = cashFlowEntryRepository.existsByUserIdAndCompetenceAndDescriptionIgnoreCaseAndEntryTypeAndAmount(
+                    userId, targetYm.toString(), source.getDescription(), source.getEntryType(), source.getAmount());
             if (alreadyExists) {
                 continue;
             }
@@ -257,6 +272,7 @@ public class CashFlowService {
             int clampedDay = Math.min(Math.max(1, day), targetYm.lengthOfMonth());
 
             CashFlowEntry clone = CashFlowEntry.builder()
+                    .user(owner)
                     .competence(targetYm.toString())
                     .description(source.getDescription())
                     .category(source.getCategory())
@@ -275,15 +291,15 @@ public class CashFlowService {
     }
 
     @Transactional(readOnly = true)
-    @Cacheable(value = "cash_flow_summary", key = "#competence + '_' + #includePortfolio")
-    public CashFlowSummaryDTO getSummary(String competence, boolean includePortfolio) {
+    @Cacheable(value = "cash_flow_summary", key = "#userId + '_' + #competence + '_' + #includePortfolio")
+    public CashFlowSummaryDTO getSummary(Long userId, String competence, boolean includePortfolio) {
         YearMonth ym = parseCompetence(competence);
-        return computeSummaryInternal(ym, includePortfolio);
+        return computeSummaryInternal(userId, ym, includePortfolio);
     }
 
     @Transactional(readOnly = true)
-    @Cacheable(value = "cash_flow_history", key = "#months + '_' + #referenceCompetence")
-    public CashFlowHistoryResponseDTO getHistory(int months, String referenceCompetence) {
+    @Cacheable(value = "cash_flow_history", key = "#userId + '_' + #months + '_' + #referenceCompetence")
+    public CashFlowHistoryResponseDTO getHistory(Long userId, int months, String referenceCompetence) {
         int safeMonths = Math.max(1, Math.min(24, months));
         YearMonth refYm = parseCompetence(referenceCompetence);
 
@@ -293,7 +309,7 @@ public class CashFlowService {
         }
 
         List<String> competences = window.stream().map(YearMonth::toString).toList();
-        List<CashFlowEntry> allEntries = cashFlowEntryRepository.findByCompetenceInOrderByCompetenceAscEntryDateAsc(competences);
+        List<CashFlowEntry> allEntries = cashFlowEntryRepository.findByUserIdAndCompetenceInOrderByCompetenceAscEntryDateAsc(userId, competences);
 
         Map<String, List<CashFlowEntry>> entriesByComp = new HashMap<>();
         for (CashFlowEntry entry : allEntries) {
@@ -302,7 +318,7 @@ public class CashFlowService {
 
         Instant rangeStart = window.get(0).atDay(1).atStartOfDay(BRT).toInstant();
         Instant rangeEnd = refYm.plusMonths(1).atDay(1).atStartOfDay(BRT).toInstant();
-        Map<String, BigDecimal> investedByComp = computeInvestedByCompetence(rangeStart, rangeEnd);
+        Map<String, BigDecimal> investedByComp = computeInvestedByCompetence(userId, rangeStart, rangeEnd);
 
         List<CashFlowHistoryPointDTO> points = new ArrayList<>(safeMonths);
         for (YearMonth ym : window) {
@@ -348,9 +364,9 @@ public class CashFlowService {
     /**
      * Helper interno chamado diretamente sem self-invocation de @Cacheable.
      */
-    private CashFlowSummaryDTO computeSummaryInternal(YearMonth ym, boolean includePortfolio) {
+    private CashFlowSummaryDTO computeSummaryInternal(Long userId, YearMonth ym, boolean includePortfolio) {
         String comp = ym.toString();
-        List<CashFlowEntry> entries = cashFlowEntryRepository.findByCompetenceOrderByEntryDateDescIdDesc(comp);
+        List<CashFlowEntry> entries = cashFlowEntryRepository.findByUserIdAndCompetenceOrderByEntryDateDescIdDesc(userId, comp);
 
         BigDecimal totalIncome = sumByType(entries, CashFlowEntryType.INCOME);
         BigDecimal fixedExpenses = sumByType(entries, CashFlowEntryType.FIXED_EXPENSE);
@@ -362,7 +378,7 @@ public class CashFlowService {
         Instant monthStart = ym.atDay(1).atStartOfDay(BRT).toInstant();
         Instant monthEnd = ym.plusMonths(1).atDay(1).atStartOfDay(BRT).toInstant();
         BigDecimal totalInvested = includePortfolio
-                ? computeInvestedByCompetence(monthStart, monthEnd).getOrDefault(comp, ZERO_DISPLAY)
+                ? computeInvestedByCompetence(userId, monthStart, monthEnd).getOrDefault(comp, ZERO_DISPLAY)
                 : ZERO_DISPLAY;
 
         BigDecimal freeBalance = totalIncome.subtract(totalExpenses).setScale(2, RoundingMode.HALF_UP);
@@ -438,8 +454,8 @@ public class CashFlowService {
         );
     }
 
-    private Map<String, BigDecimal> computeInvestedByCompetence(Instant startInclusive, Instant endExclusive) {
-        List<Transaction> txs = transactionRepository.findByTransactionDateRange(startInclusive, endExclusive);
+    private Map<String, BigDecimal> computeInvestedByCompetence(Long userId, Instant startInclusive, Instant endExclusive) {
+        List<Transaction> txs = transactionRepository.findByOwnerIdAndTransactionDateRange(userId, startInclusive, endExclusive);
         List<Transaction> buys = txs.stream()
                 .filter(tx -> tx.getType() == TransactionType.BUY)
                 .toList();

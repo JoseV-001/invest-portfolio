@@ -28,37 +28,122 @@ import {
   TransactionResponse
 } from '../types';
 
+export interface AuthUser {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: AuthUser;
+}
+
+const AUTH_TOKEN_KEY = 'invest_auth_token';
+const AUTH_USER_KEY = 'invest_auth_user';
+
+export function getAuthToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function getStoredUser(): AuthUser | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(AUTH_USER_KEY);
+    return raw ? (JSON.parse(raw) as AuthUser) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setAuthSession(auth: AuthResponse): void {
+  if (typeof window === 'undefined') return;
+  window.localStorage.setItem(AUTH_TOKEN_KEY, auth.token);
+  window.localStorage.setItem(AUTH_USER_KEY, JSON.stringify(auth.user));
+}
+
+export function clearAuthSession(): void {
+  if (typeof window === 'undefined') return;
+  window.localStorage.removeItem(AUTH_TOKEN_KEY);
+  window.localStorage.removeItem(AUTH_USER_KEY);
+}
+
 /**
- * Resolve dinamicamente a URL da API para funcionar tanto em localhost
- * quanto via IP da rede local (LAN) ou domínio customizado no servidor Homelab.
+ * Usa URL relativa `/api/v1` por padrão para funcionar tanto na LAN quanto via Cloudflare Tunnel
+ * através do proxy `rewrites` do Next.js.
  */
 export function resolveApiBaseUrl(): string {
   const configuredUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
-  const configuredBackendPort = process.env.NEXT_PUBLIC_BACKEND_PORT?.trim() || '8080';
-
-  if (typeof window !== 'undefined') {
-    const browserHost = window.location.hostname || 'localhost';
-    const browserProtocol = window.location.protocol || 'http:';
-
-    if (configuredUrl && configuredUrl.startsWith('/')) {
-      return configuredUrl.replace(/\/+$/, '');
-    }
-
-    if (configuredUrl) {
-      try {
-        const parsed = new URL(configuredUrl);
-        const port = parsed.port || configuredBackendPort;
-        const pathname = parsed.pathname && parsed.pathname !== '/' ? parsed.pathname : '/api/v1';
-        return `${browserProtocol}//${browserHost}:${port}${pathname}`.replace(/\/+$/, '');
-      } catch {
-        return `${browserProtocol}//${browserHost}:${configuredBackendPort}/api/v1`;
-      }
-    }
-
-    return `${browserProtocol}//${browserHost}:${configuredBackendPort}/api/v1`;
+  if (configuredUrl) {
+    return configuredUrl.replace(/\/+$/, '');
   }
+  return '/api/v1';
+}
 
-  return (configuredUrl || `http://localhost:${configuredBackendPort}/api/v1`).replace(/\/+$/, '');
+async function authFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+  const token = getAuthToken();
+  const headers = new Headers(init.headers || {});
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+  const res = await fetch(input, { ...init, headers });
+  if (res.status === 401 && typeof window !== 'undefined') {
+    clearAuthSession();
+    if (!window.location.pathname.startsWith('/login')) {
+      window.location.replace('/login');
+    }
+  }
+  return res;
+}
+
+export async function loginUser(email: string, password: string): Promise<AuthResponse> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await fetch(`${baseUrl}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'E-mail ou senha inválidos'));
+  }
+  const data = (await res.json()) as AuthResponse;
+  setAuthSession(data);
+  return data;
+}
+
+export async function registerUser(
+  name: string,
+  email: string,
+  password: string,
+  inviteCode: string
+): Promise<AuthResponse> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await fetch(`${baseUrl}/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, email, password, inviteCode })
+  });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Não foi possível criar a conta'));
+  }
+  const data = (await res.json()) as AuthResponse;
+  setAuthSession(data);
+  return data;
+}
+
+export async function fetchCurrentUser(): Promise<AuthUser> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await authFetch(`${baseUrl}/auth/me`, { cache: 'no-store' });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Sessão expirada'));
+  }
+  return res.json();
 }
 
 async function extractErrorMessage(res: Response, fallback: string): Promise<string> {
@@ -78,7 +163,7 @@ export async function fetchPortfolioSummary(
   refresh: boolean = false
 ): Promise<PortfolioSummary> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/portfolios/${portfolioId}/summary?refresh=${refresh}`, {
+  const res = await authFetch(`${baseUrl}/portfolios/${portfolioId}/summary?refresh=${refresh}`, {
     cache: 'no-store'
   });
   if (!res.ok) {
@@ -89,7 +174,7 @@ export async function fetchPortfolioSummary(
 
 export async function createTransaction(data: TransactionRequest): Promise<TransactionResponse> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/transactions`, {
+  const res = await authFetch(`${baseUrl}/transactions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
@@ -106,7 +191,7 @@ export async function updatePosition(
   data: PositionUpdateRequest
 ): Promise<PortfolioSummary> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/portfolios/${portfolioId}/positions/${assetId}`, {
+  const res = await authFetch(`${baseUrl}/portfolios/${portfolioId}/positions/${assetId}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
@@ -119,7 +204,7 @@ export async function updatePosition(
 
 export async function removePosition(portfolioId: number, assetId: number): Promise<void> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/portfolios/${portfolioId}/positions/${assetId}`, {
+  const res = await authFetch(`${baseUrl}/portfolios/${portfolioId}/positions/${assetId}`, {
     method: 'DELETE'
   });
   if (!res.ok) {
@@ -141,7 +226,7 @@ export async function fetchQuote(
   params.set('refresh', 'true');
   const query = `?${params.toString()}`;
 
-  const res = await fetch(`${baseUrl}/quotes/${encodeURIComponent(ticker.trim().toUpperCase())}${query}`, {
+  const res = await authFetch(`${baseUrl}/quotes/${encodeURIComponent(ticker.trim().toUpperCase())}${query}`, {
     cache: 'no-store'
   });
   if (!res.ok) {
@@ -152,7 +237,7 @@ export async function fetchQuote(
 
 export async function fetchUsdRate(): Promise<{ pair: string; rate: number; timestamp?: string }> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/quotes/fx/usd-brl`, {
+  const res = await authFetch(`${baseUrl}/quotes/fx/usd-brl`, {
     cache: 'no-store'
   });
   if (!res.ok) {
@@ -163,7 +248,7 @@ export async function fetchUsdRate(): Promise<{ pair: string; rate: number; time
 
 export async function fetchAllocations(portfolioId: number = 1): Promise<AllocationTarget[]> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/portfolios/${portfolioId}/allocations`, {
+  const res = await authFetch(`${baseUrl}/portfolios/${portfolioId}/allocations`, {
     cache: 'no-store'
   });
   if (!res.ok) {
@@ -177,7 +262,7 @@ export async function updateAllocations(
   targets: AllocationTargetInput[]
 ): Promise<AllocationTarget[]> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/portfolios/${portfolioId}/allocations`, {
+  const res = await authFetch(`${baseUrl}/portfolios/${portfolioId}/allocations`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ targets })
@@ -193,7 +278,7 @@ export async function fetchRebalanceSuggestion(
   amountBrl: number
 ): Promise<RebalanceSuggestion> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(
+  const res = await authFetch(
     `${baseUrl}/portfolios/${portfolioId}/rebalance?amountBrl=${encodeURIComponent(amountBrl)}`,
     { cache: 'no-store' }
   );
@@ -205,7 +290,7 @@ export async function fetchRebalanceSuggestion(
 
 export async function fetchDividendsSummary(portfolioId: number = 1): Promise<DividendSummary> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/portfolios/${portfolioId}/dividends`, {
+  const res = await authFetch(`${baseUrl}/portfolios/${portfolioId}/dividends`, {
     cache: 'no-store'
   });
   if (!res.ok) {
@@ -216,7 +301,7 @@ export async function fetchDividendsSummary(portfolioId: number = 1): Promise<Di
 
 export async function fetchPortfolioEvolution(portfolioId: number = 1): Promise<PortfolioEvolutionPoint[]> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/portfolios/${portfolioId}/evolution`, {
+  const res = await authFetch(`${baseUrl}/portfolios/${portfolioId}/evolution`, {
     cache: 'no-store'
   });
   if (!res.ok) {
@@ -227,7 +312,7 @@ export async function fetchPortfolioEvolution(portfolioId: number = 1): Promise<
 
 export async function fetchTransactions(portfolioId: number = 1): Promise<TransactionResponse[]> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/transactions/portfolio/${portfolioId}`, {
+  const res = await authFetch(`${baseUrl}/transactions/portfolio/${portfolioId}`, {
     cache: 'no-store'
   });
   if (!res.ok) {
@@ -238,7 +323,7 @@ export async function fetchTransactions(portfolioId: number = 1): Promise<Transa
 
 export async function deleteTransaction(transactionId: number): Promise<void> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/transactions/${transactionId}`, {
+  const res = await authFetch(`${baseUrl}/transactions/${transactionId}`, {
     method: 'DELETE'
   });
   if (!res.ok) {
@@ -250,7 +335,7 @@ export async function createTransactionsBatch(
   requests: TransactionRequest[]
 ): Promise<TransactionResponse[]> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/transactions/batch`, {
+  const res = await authFetch(`${baseUrl}/transactions/batch`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(requests)
@@ -272,7 +357,7 @@ export async function sendAiChat(
   competence?: string
 ): Promise<AiChatResponse> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/ai/chat`, {
+  const res = await authFetch(`${baseUrl}/ai/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -293,7 +378,7 @@ export async function analyzeTickerWithAi(
   options?: { date?: string; analysts?: string[]; fast?: boolean }
 ): Promise<AiAnalysisResponse> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/ai/analyze/${encodeURIComponent(ticker.trim())}`, {
+  const res = await authFetch(`${baseUrl}/ai/analyze/${encodeURIComponent(ticker.trim())}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(options || {})
@@ -309,7 +394,7 @@ export async function fetchCashFlowSummary(
   includePortfolio: boolean = true
 ): Promise<CashFlowSummary> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(
+  const res = await authFetch(
     `${baseUrl}/cash-flow/summary?competence=${encodeURIComponent(competence)}&includePortfolio=${includePortfolio}`,
     { cache: 'no-store' }
   );
@@ -326,7 +411,7 @@ export async function fetchCashFlowHistory(
   const baseUrl = resolveApiBaseUrl();
   const params = new URLSearchParams({ months: String(months) });
   if (competence) params.set('competence', competence);
-  const res = await fetch(`${baseUrl}/cash-flow/history?${params.toString()}`, {
+  const res = await authFetch(`${baseUrl}/cash-flow/history?${params.toString()}`, {
     cache: 'no-store'
   });
   if (!res.ok) {
@@ -337,7 +422,7 @@ export async function fetchCashFlowHistory(
 
 export async function createCashFlowEntry(data: CashFlowEntryRequest): Promise<CashFlowEntry> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/cash-flow`, {
+  const res = await authFetch(`${baseUrl}/cash-flow`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
@@ -353,7 +438,7 @@ export async function updateCashFlowEntry(
   data: CashFlowEntryRequest
 ): Promise<CashFlowEntry> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/cash-flow/${id}`, {
+  const res = await authFetch(`${baseUrl}/cash-flow/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
@@ -366,7 +451,7 @@ export async function updateCashFlowEntry(
 
 export async function deleteCashFlowEntry(id: number): Promise<void> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/cash-flow/${id}`, { method: 'DELETE' });
+  const res = await authFetch(`${baseUrl}/cash-flow/${id}`, { method: 'DELETE' });
   if (!res.ok) {
     throw new Error(await extractErrorMessage(res, 'Erro ao remover lançamento do fluxo mensal'));
   }
@@ -374,7 +459,7 @@ export async function deleteCashFlowEntry(id: number): Promise<void> {
 
 export async function deleteCashFlowInstallmentGroup(groupId: string): Promise<void> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/cash-flow/installments/${encodeURIComponent(groupId)}`, {
+  const res = await authFetch(`${baseUrl}/cash-flow/installments/${encodeURIComponent(groupId)}`, {
     method: 'DELETE'
   });
   if (!res.ok) {
@@ -386,7 +471,7 @@ export async function cloneRecurringCashFlowEntries(
   targetCompetence: string
 ): Promise<CashFlowEntry[]> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(
+  const res = await authFetch(
     `${baseUrl}/cash-flow/clone-recurring?targetCompetence=${encodeURIComponent(targetCompetence)}`,
     { method: 'POST' }
   );
@@ -400,7 +485,7 @@ export async function createCashFlowInstallments(
   data: CashFlowInstallmentBatchRequest
 ): Promise<CashFlowEntry[]> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/cash-flow/installments`, {
+  const res = await authFetch(`${baseUrl}/cash-flow/installments`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
@@ -415,7 +500,7 @@ export async function simulatePurchase(
   data: PurchaseSimulationRequest
 ): Promise<PurchaseSimulationResponse> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/cash-flow/simulate-purchase`, {
+  const res = await authFetch(`${baseUrl}/cash-flow/simulate-purchase`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
@@ -428,7 +513,7 @@ export async function simulatePurchase(
 
 export async function fetchDividendsOverview(competence: string): Promise<DividendsOverview> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(
+  const res = await authFetch(
     `${baseUrl}/dividends/summary?competence=${encodeURIComponent(competence)}`,
     { cache: 'no-store' }
   );
@@ -440,7 +525,7 @@ export async function fetchDividendsOverview(competence: string): Promise<Divide
 
 export async function createDividendEntry(data: DividendEntryRequest): Promise<DividendEntry> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/dividends`, {
+  const res = await authFetch(`${baseUrl}/dividends`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
@@ -453,7 +538,7 @@ export async function createDividendEntry(data: DividendEntryRequest): Promise<D
 
 export async function deleteDividendEntry(id: number): Promise<void> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(`${baseUrl}/dividends/${id}`, { method: 'DELETE' });
+  const res = await authFetch(`${baseUrl}/dividends/${id}`, { method: 'DELETE' });
   if (!res.ok) {
     throw new Error(await extractErrorMessage(res, 'Erro ao remover provento'));
   }
@@ -464,7 +549,7 @@ export async function fetchPortfolioBenchmark(
   portfolioId: number = 1
 ): Promise<PortfolioBenchmarkResponse> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await fetch(
+  const res = await authFetch(
     `${baseUrl}/portfolio/benchmark?portfolioId=${portfolioId}&months=${months}`,
     { cache: 'no-store' }
   );

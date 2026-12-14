@@ -65,8 +65,8 @@ public class TradingAgentsClientService {
         this.cashFlowEntryRepository = cashFlowEntryRepository;
     }
 
-    public AiChatResponseDTO chatWithCopilot(AiChatRequestDTO request) {
-        Map<String, Object> payload = buildChatPayload(request);
+    public AiChatResponseDTO chatWithCopilot(Long userId, AiChatRequestDTO request) {
+        Map<String, Object> payload = buildChatPayload(userId, request);
 
         try {
             AiChatResponseDTO response = restClient.post()
@@ -143,13 +143,12 @@ public class TradingAgentsClientService {
         return isB3InPortfolio ? clean + ".SA" : clean;
     }
 
-    Map<String, Object> buildChatPayload(AiChatRequestDTO request) {
-        Long portfolioId = request.getPortfolioId() != null ? request.getPortfolioId() : 1L;
-        PortfolioSummaryDTO summary = portfolioService.getPortfolioSummary(portfolioId, false);
+    Map<String, Object> buildChatPayload(Long userId, AiChatRequestDTO request) {
+        PortfolioSummaryDTO summary = portfolioService.getPortfolioSummaryForUser(userId, request.getPortfolioId(), false);
 
         YearMonth competenceYm = resolveTargetCompetence(request.getCompetence());
-        CashFlowSummaryDTO cashFlowSummary = cashFlowService.getSummary(competenceYm.toString(), true);
-        List<Map<String, Object>> upcoming3Months = buildUpcomingCommitments(competenceYm, cashFlowSummary);
+        CashFlowSummaryDTO cashFlowSummary = cashFlowService.getSummary(userId, competenceYm.toString(), true);
+        List<Map<String, Object>> upcoming3Months = buildUpcomingCommitments(userId, competenceYm, cashFlowSummary);
         String cashFlowBlock = buildCashFlowPromptBlock(cashFlowSummary, upcoming3Months);
 
         Map<String, Object> portfolioContext = buildPortfolioContext(summary, cashFlowSummary, upcoming3Months, cashFlowBlock);
@@ -254,14 +253,14 @@ public class TradingAgentsClientService {
         return cfMap;
     }
 
-    private List<Map<String, Object>> buildUpcomingCommitments(YearMonth baseYm, CashFlowSummaryDTO baseSummary) {
+    private List<Map<String, Object>> buildUpcomingCommitments(Long userId, YearMonth baseYm, CashFlowSummaryDTO baseSummary) {
         List<String> futureComps = List.of(
                 baseYm.plusMonths(1).toString(),
                 baseYm.plusMonths(2).toString(),
                 baseYm.plusMonths(3).toString()
         );
         List<CashFlowEntry> futureEntries = cashFlowEntryRepository
-                .findByCompetenceInOrderByCompetenceAscEntryDateAsc(futureComps);
+                .findByUserIdAndCompetenceInOrderByCompetenceAscEntryDateAsc(userId, futureComps);
 
         Map<String, List<CashFlowEntry>> byComp = new HashMap<>();
         for (CashFlowEntry entry : futureEntries) {

@@ -37,7 +37,7 @@ public class PurchaseSimulatorService {
     }
 
     @Transactional(readOnly = true)
-    public PurchaseSimulationResponseDTO simulatePurchase(PurchaseSimulationRequestDTO request) {
+    public PurchaseSimulationResponseDTO simulatePurchase(Long userId, PurchaseSimulationRequestDTO request) {
         YearMonth startYm = YearMonth.parse(request.startCompetence().trim());
         int installments = request.installments();
         BigDecimal totalAmount = request.totalAmount().setScale(2, RoundingMode.HALF_UP);
@@ -53,7 +53,7 @@ public class PurchaseSimulatorService {
         }
 
         List<CashFlowEntry> entriesInWindow = cashFlowEntryRepository
-                .findByCompetenceInOrderByCompetenceAscEntryDateAsc(targetCompetences);
+                .findByUserIdAndCompetenceInOrderByCompetenceAscEntryDateAsc(userId, targetCompetences);
         Map<String, List<CashFlowEntry>> entriesByComp = new HashMap<>();
         for (CashFlowEntry entry : entriesInWindow) {
             entriesByComp.computeIfAbsent(entry.getCompetence(), k -> new ArrayList<>()).add(entry);

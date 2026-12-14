@@ -23,6 +23,12 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             @Param("startInclusive") Instant startInclusive,
             @Param("endExclusive") Instant endExclusive);
 
+    @Query("SELECT t FROM Transaction t WHERE t.portfolio.owner.id = :userId AND t.transactionDate >= :startInclusive AND t.transactionDate < :endExclusive")
+    List<Transaction> findByOwnerIdAndTransactionDateRange(
+            @Param("userId") Long userId,
+            @Param("startInclusive") Instant startInclusive,
+            @Param("endExclusive") Instant endExclusive);
+
     List<Transaction> findByPortfolioIdAndAssetIdOrderByTransactionDateAsc(Long portfolioId, Long assetId);
 
     void deleteByPortfolioIdAndAssetId(Long portfolioId, Long assetId);

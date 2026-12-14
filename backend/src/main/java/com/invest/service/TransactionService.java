@@ -227,6 +227,18 @@ public class TransactionService {
 
     @Transactional
     @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary", "portfolio_benchmark", "rebalance_targets"}, allEntries = true)
+    public void deleteTransactionForUser(Long userId, Long id) {
+        Transaction tx = transactionRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Transação não encontrada: " + id));
+        if (tx.getPortfolio() == null || tx.getPortfolio().getOwner() == null
+                || !tx.getPortfolio().getOwner().getId().equals(userId)) {
+            throw new SecurityException("Acesso negado a esta transação.");
+        }
+        transactionRepository.deleteById(id);
+    }
+
+    @Transactional
+    @CacheEvict(value = {"cash_flow_summary", "cash_flow_history", "dividends_summary", "portfolio_benchmark", "rebalance_targets"}, allEntries = true)
     public void deleteTransaction(Long id) {
         if (!transactionRepository.existsById(id)) {
             throw new IllegalArgumentException("Transação não encontrada: " + id);

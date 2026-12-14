@@ -44,3 +44,9 @@ app:
     base-url: ${TRADING_AGENTS_API_URL:http://localhost:8000}
     connect-timeout-seconds: 10
     read-timeout-seconds: 180
+  security:
+    jwt-secret: ${JWT_SECRET:dev-only-insecure-secret-change-in-production-min-32-chars}
+    jwt-expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+    invite-code: ${APP_INVITE_CODE:}
+    admin-email: ${ADMIN_EMAIL:admin@invest.local}
+    admin-password: ${ADMIN_PASSWORD:admin123}

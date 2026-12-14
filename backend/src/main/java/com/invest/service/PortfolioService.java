@@ -63,6 +63,32 @@ public class PortfolioService {
         this(portfolioRepository, transactionRepository, null, quoteService, currencyService);
     }
 
+    public Long resolvePortfolioIdForUser(Long userId, Long requestedPortfolioId) {
+        if (userId == null) {
+            throw new SecurityException("Usuário não autenticado.");
+        }
+        List<Portfolio> owned = portfolioRepository.findByOwnerIdOrderByIdAsc(userId);
+        if (requestedPortfolioId != null) {
+            for (Portfolio p : owned) {
+                if (p.getId().equals(requestedPortfolioId)) {
+                    return p.getId();
+                }
+            }
+            if (!requestedPortfolioId.equals(1L) && portfolioRepository.existsById(requestedPortfolioId)) {
+                throw new SecurityException("Acesso negado a esta carteira.");
+            }
+        }
+        if (!owned.isEmpty()) {
+            return owned.get(0).getId();
+        }
+        throw new IllegalArgumentException("Nenhuma carteira encontrada para o usuário.");
+    }
+
+    public PortfolioSummaryDTO getPortfolioSummaryForUser(Long userId, Long requestedPortfolioId, boolean refreshQuotes) {
+        Long resolvedId = resolvePortfolioIdForUser(userId, requestedPortfolioId);
+        return getPortfolioSummary(resolvedId, refreshQuotes);
+    }
+
     public PortfolioSummaryDTO getPortfolioSummary(Long portfolioId) {
         return getPortfolioSummary(portfolioId, false);
     }
