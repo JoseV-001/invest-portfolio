@@ -11,6 +11,7 @@ import com.invest.dto.TransactionResponseDTO;
 import com.invest.repository.AssetRepository;
 import com.invest.repository.PortfolioRepository;
 import com.invest.repository.TransactionRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +32,12 @@ public class TransactionService {
     private final AssetRepository assetRepository;
     private final CurrencyService currencyService;
     private final QuoteService quoteService;
+    private AuditLogService auditLogService;
+
+    @Autowired(required = false)
+    public void setAuditLogService(AuditLogService auditLogService) {
+        this.auditLogService = auditLogService;
+    }
 
     public TransactionService(TransactionRepository transactionRepository,
             PortfolioRepository portfolioRepository,
@@ -144,6 +151,12 @@ public class TransactionService {
                 .build();
 
         Transaction saved = transactionRepository.save(transaction);
+        if (auditLogService != null) {
+            auditLogService.recordForCurrentUser(null, "ASSET_UPSERT",
+                    String.format("%s | %s | qtd=%s | total=%s %s",
+                            saved.getType(), asset.getTicker(), saved.getQuantity(),
+                            saved.getTotalAmount(), saved.getCurrency()));
+        }
         return mapToDTO(saved);
     }
 
@@ -235,6 +248,12 @@ public class TransactionService {
             throw new SecurityException("Acesso negado a esta transação.");
         }
         transactionRepository.deleteById(id);
+        if (auditLogService != null) {
+            auditLogService.recordForCurrentUser(userId, "ASSET_DELETE",
+                    String.format("Transação removida | %s | %s | qtd=%s",
+                            tx.getAsset() != null ? tx.getAsset().getTicker() : "?",
+                            tx.getType(), tx.getQuantity()));
+        }
     }
 
     @Transactional

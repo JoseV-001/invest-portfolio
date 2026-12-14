@@ -68,6 +68,10 @@ public class DataMigrationRunner implements CommandLineRunner {
                     .role("ADMIN")
                     .build());
             log.info("Conta admin inicial criada para {}", adminEmail);
+        } else if (admin != null && !"ADMIN".equalsIgnoreCase(admin.getRole())) {
+            admin.setRole("ADMIN");
+            admin = userRepository.save(admin);
+            log.info("Role ADMIN garantida para {}", adminEmail);
         }
 
         if (admin == null || !hasUnownedData) {

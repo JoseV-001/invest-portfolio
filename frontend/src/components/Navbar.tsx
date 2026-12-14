@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Clock, DollarSign, Eye, EyeOff, LogOut, PieChart, Plus, RefreshCw, Sparkles, User as UserIcon, WifiOff } from 'lucide-react';
+import Link from 'next/link';
+import { Clock, DollarSign, Eye, EyeOff, LogOut, PieChart, Plus, RefreshCw, ShieldCheck, Sparkles, User as UserIcon, WifiOff } from 'lucide-react';
 import { formatTimestampPtBr } from '../utils/formatters';
 
 interface NavbarProps {
@@ -15,6 +16,7 @@ interface NavbarProps {
   onRefresh: () => void;
   isLoading?: boolean;
   userName?: string;
+  userRole?: string;
   onLogout?: () => void;
 }
 
@@ -29,6 +31,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onRefresh,
   isLoading = false,
   userName,
+  userRole,
   onLogout
 }) => {
   return (
@@ -151,6 +154,16 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {userName && (
             <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
+              {userRole === 'ADMIN' && (
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/35 text-xs font-semibold text-violet-200 transition"
+                  title="Painel Administrativo"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-violet-300" />
+                  <span className="hidden sm:inline">Admin</span>
+                </Link>
+              )}
               <span className="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-300 font-medium">
                 <UserIcon className="w-3.5 h-3.5 text-emerald-400" />
                 {userName}

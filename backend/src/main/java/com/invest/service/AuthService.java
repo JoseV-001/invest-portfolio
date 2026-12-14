@@ -10,6 +10,7 @@ import com.invest.dto.UserDTO;
 import com.invest.repository.PortfolioRepository;
 import com.invest.repository.UserRepository;
 import com.invest.security.JwtService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final String inviteCode;
+    private AuditLogService auditLogService;
 
     public AuthService(
             UserRepository userRepository,
@@ -39,6 +41,11 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.inviteCode = inviteCode != null ? inviteCode.trim() : "";
+    }
+
+    @Autowired(required = false)
+    public void setAuditLogService(AuditLogService auditLogService) {
+        this.auditLogService = auditLogService;
     }
 
     @Transactional
@@ -76,19 +83,31 @@ public class AuthService {
         portfolioRepository.save(defaultPortfolio);
 
         String token = jwtService.generateToken(user);
+        if (auditLogService != null) {
+            auditLogService.record(user.getId(), user.getEmail(), user.getName(), "REGISTER",
+                    "Nova conta criada com código de convite.");
+        }
         return new AuthResponseDTO(token, mapToDTO(user));
     }
 
     @Transactional(readOnly = true)
     public AuthResponseDTO login(AuthLoginRequestDTO request) {
         String normalizedEmail = request.email().trim().toLowerCase();
-        User user = userRepository.findByEmailIgnoreCase(normalizedEmail)
-                .orElseThrow(() -> new IllegalArgumentException("E-mail ou senha inválidos."));
+        User user = userRepository.findByEmailIgnoreCase(normalizedEmail).orElse(null);
 
-        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+        if (user == null || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+            if (auditLogService != null) {
+                auditLogService.record(user != null ? user.getId() : null, normalizedEmail,
+                        user != null ? user.getName() : null, "LOGIN_FAILED",
+                        "Tentativa de login com credenciais inválidas.");
+            }
             throw new IllegalArgumentException("E-mail ou senha inválidos.");
         }
 
+        if (auditLogService != null) {
+            auditLogService.record(user.getId(), user.getEmail(), user.getName(), "LOGIN_SUCCESS",
+                    "Login realizado com sucesso.");
+        }
         String token = jwtService.generateToken(user);
         return new AuthResponseDTO(token, mapToDTO(user));
     }

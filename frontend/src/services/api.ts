@@ -40,8 +40,60 @@ export interface AuthResponse {
   user: AuthUser;
 }
 
+export interface AdminUserSummary {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  createdAt: string;
+  positionsCount: number;
+  cashFlowCount: number;
+  lastLoginAt?: string | null;
+  lastLoginIp?: string | null;
+}
+
+export interface AuditLogItem {
+  id: number;
+  userId?: number | null;
+  userEmail?: string | null;
+  userName?: string | null;
+  action: string;
+  details?: string | null;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+  createdAt: string;
+}
+
+export interface AdminAuditLogPage {
+  items: AuditLogItem[];
+  total: number;
+  page: number;
+  size: number;
+}
+
 const AUTH_TOKEN_KEY = 'invest_auth_token';
 const AUTH_USER_KEY = 'invest_auth_user';
+const IMPERSONATE_USER_KEY = 'invest_impersonate_user';
+
+export function getImpersonateUser(): AuthUser | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(IMPERSONATE_USER_KEY);
+    return raw ? (JSON.parse(raw) as AuthUser) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setImpersonateUser(user: AuthUser): void {
+  if (typeof window === 'undefined') return;
+  window.sessionStorage.setItem(IMPERSONATE_USER_KEY, JSON.stringify(user));
+}
+
+export function clearImpersonateUser(): void {
+  if (typeof window === 'undefined') return;
+  window.sessionStorage.removeItem(IMPERSONATE_USER_KEY);
+}
 
 export function getAuthToken(): string | null {
   if (typeof window === 'undefined') return null;
@@ -72,6 +124,7 @@ export function clearAuthSession(): void {
   if (typeof window === 'undefined') return;
   window.localStorage.removeItem(AUTH_TOKEN_KEY);
   window.localStorage.removeItem(AUTH_USER_KEY);
+  window.sessionStorage.removeItem(IMPERSONATE_USER_KEY);
 }
 
 /**
@@ -91,6 +144,10 @@ async function authFetch(input: RequestInfo | URL, init: RequestInit = {}): Prom
   const headers = new Headers(init.headers || {});
   if (token && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${token}`);
+  }
+  const mirrored = getImpersonateUser();
+  if (mirrored && !headers.has('X-Impersonate-User-Id')) {
+    headers.set('X-Impersonate-User-Id', String(mirrored.id));
   }
   const res = await fetch(input, { ...init, headers });
   if (res.status === 401 && typeof window !== 'undefined') {
@@ -142,6 +199,47 @@ export async function fetchCurrentUser(): Promise<AuthUser> {
   const res = await authFetch(`${baseUrl}/auth/me`, { cache: 'no-store' });
   if (!res.ok) {
     throw new Error(await extractErrorMessage(res, 'Sessão expirada'));
+  }
+  return res.json();
+}
+
+export async function fetchAdminUsers(): Promise<AdminUserSummary[]> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await authFetch(`${baseUrl}/admin/users`, { cache: 'no-store' });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao carregar usuários'));
+  }
+  return res.json();
+}
+
+export async function fetchAdminLogs(params: {
+  userId?: number;
+  action?: string;
+  q?: string;
+  page?: number;
+  size?: number;
+}): Promise<AdminAuditLogPage> {
+  const baseUrl = resolveApiBaseUrl();
+  const qs = new URLSearchParams();
+  if (params.userId) qs.set('userId', String(params.userId));
+  if (params.action) qs.set('action', params.action);
+  if (params.q) qs.set('q', params.q);
+  qs.set('page', String(params.page ?? 0));
+  qs.set('size', String(params.size ?? 50));
+  const res = await authFetch(`${baseUrl}/admin/logs?${qs.toString()}`, { cache: 'no-store' });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao carregar logs de auditoria'));
+  }
+  return res.json();
+}
+
+export async function startAdminImpersonation(targetUserId: number): Promise<AuthUser> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await authFetch(`${baseUrl}/admin/impersonate/${targetUserId}`, {
+    method: 'POST'
+  });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Não foi possível iniciar modo espelho'));
   }
   return res.json();
 }

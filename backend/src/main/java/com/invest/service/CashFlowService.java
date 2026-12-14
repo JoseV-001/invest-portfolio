@@ -20,6 +20,7 @@ import com.invest.dto.CashFlowSummaryDTO;
 import com.invest.repository.CashFlowEntryRepository;
 import com.invest.repository.TransactionRepository;
 import com.invest.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -55,6 +56,12 @@ public class CashFlowService {
     private final TransactionRepository transactionRepository;
     private final CurrencyService currencyService;
     private final UserRepository userRepository;
+    private AuditLogService auditLogService;
+
+    @Autowired(required = false)
+    public void setAuditLogService(AuditLogService auditLogService) {
+        this.auditLogService = auditLogService;
+    }
 
     public CashFlowService(
             CashFlowEntryRepository cashFlowEntryRepository,
@@ -101,7 +108,13 @@ public class CashFlowService {
                 .totalInstallments(request.totalInstallments())
                 .build();
 
-        return mapToDTO(cashFlowEntryRepository.save(entry));
+        CashFlowEntry saved = cashFlowEntryRepository.save(entry);
+        if (auditLogService != null) {
+            auditLogService.recordForCurrentUser(userId, "CASHFLOW_CREATE",
+                    String.format("%s | %s | R$ %s (%s)", saved.getEntryType(), saved.getDescription(),
+                            saved.getAmount().setScale(2, RoundingMode.HALF_UP), saved.getCompetence()));
+        }
+        return mapToDTO(saved);
     }
 
     @Transactional
@@ -132,7 +145,13 @@ public class CashFlowService {
         existing.setInstallmentNumber(request.installmentNumber());
         existing.setTotalInstallments(request.totalInstallments());
 
-        return mapToDTO(cashFlowEntryRepository.save(existing));
+        CashFlowEntry saved = cashFlowEntryRepository.save(existing);
+        if (auditLogService != null) {
+            auditLogService.recordForCurrentUser(userId, "CASHFLOW_UPDATE",
+                    String.format("%s | %s | R$ %s (%s)", saved.getEntryType(), saved.getDescription(),
+                            saved.getAmount().setScale(2, RoundingMode.HALF_UP), saved.getCompetence()));
+        }
+        return mapToDTO(saved);
     }
 
     @Transactional
@@ -144,6 +163,11 @@ public class CashFlowService {
             throw new SecurityException("Acesso negado a este lançamento.");
         }
         cashFlowEntryRepository.deleteById(id);
+        if (auditLogService != null) {
+            auditLogService.recordForCurrentUser(userId, "CASHFLOW_DELETE",
+                    String.format("%s | %s | R$ %s (%s)", existing.getEntryType(), existing.getDescription(),
+                            existing.getAmount().setScale(2, RoundingMode.HALF_UP), existing.getCompetence()));
+        }
     }
 
     /**
@@ -196,10 +220,13 @@ public class CashFlowService {
                     .build());
         }
 
-        return cashFlowEntryRepository.saveAll(toSave)
-                .stream()
-                .map(this::mapToDTO)
-                .toList();
+        List<CashFlowEntry> saved = cashFlowEntryRepository.saveAll(toSave);
+        if (auditLogService != null && !saved.isEmpty()) {
+            auditLogService.recordForCurrentUser(userId, "CASHFLOW_CREATE",
+                    String.format("Parcelamento %dx | %s | Total %s (%s)", totalInstallments, baseDesc,
+                            request.totalAmount().setScale(2, RoundingMode.HALF_UP), startYm));
+        }
+        return saved.stream().map(this::mapToDTO).toList();
     }
 
     /**
@@ -242,6 +269,10 @@ public class CashFlowService {
         long deleted = cashFlowEntryRepository.deleteByUserIdAndInstallmentGroupId(userId, groupId.trim());
         if (deleted == 0) {
             throw new IllegalArgumentException("Parcelamento não encontrado: " + groupId);
+        }
+        if (auditLogService != null) {
+            auditLogService.recordForCurrentUser(userId, "CASHFLOW_DELETE",
+                    String.format("Parcelamento excluído em lote (%d parcelas, grupo %s)", deleted, groupId));
         }
         return (int) deleted;
     }

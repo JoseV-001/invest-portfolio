@@ -28,6 +28,7 @@ import { TransactionsHistoryPanel } from '../components/TransactionsHistoryPanel
 import { TransactionModal } from '../components/TransactionModal';
 import { EditPositionModal } from '../components/EditPositionModal';
 import { AiChatDrawer, PendingTickerAnalysis } from '../components/AiChatDrawer';
+import { MirrorBanner } from '../components/MirrorBanner';
 import {
   AssetPosition,
   PortfolioEvolutionPoint,
@@ -466,6 +467,7 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen flex flex-col text-slate-100">
+      <MirrorBanner />
       <Navbar
         usdRate={summary?.currentUsdBrlRate}
         lastUpdatedAt={summary?.lastUpdatedAt}
@@ -480,6 +482,7 @@ export default function DashboardPage() {
         onRefresh={() => loadData(true, true)}
         isLoading={isRefreshing}
         userName={currentUser?.name}
+        userRole={currentUser?.role}
         onLogout={() => {
           clearAuthSession();
           router.replace('/login');

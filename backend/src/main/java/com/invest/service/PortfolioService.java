@@ -16,6 +16,7 @@ import com.invest.repository.TransactionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +40,12 @@ public class PortfolioService {
     private final AssetRepository assetRepository;
     private final QuoteService quoteService;
     private final CurrencyService currencyService;
+    private AuditLogService auditLogService;
+
+    @Autowired(required = false)
+    public void setAuditLogService(AuditLogService auditLogService) {
+        this.auditLogService = auditLogService;
+    }
 
     @Autowired(required = false)
     private FixedIncomeService fixedIncomeService;
@@ -340,6 +347,10 @@ public class PortfolioService {
             throw new IllegalArgumentException("Portfolio não encontrado com id: " + portfolioId);
         }
         transactionRepository.deleteByPortfolioIdAndAssetId(portfolioId, assetId);
+        if (auditLogService != null) {
+            auditLogService.recordForCurrentUser(null, "ASSET_DELETE",
+                    String.format("Posição removida | assetId=%d | portfolioId=%d", assetId, portfolioId));
+        }
     }
 
     @Transactional
@@ -384,6 +395,10 @@ public class PortfolioService {
                 : defaultBroker;
 
         transactionRepository.deleteByPortfolioIdAndAssetId(portfolioId, assetId);
+        if (auditLogService != null) {
+            auditLogService.recordForCurrentUser(null, "ASSET_DELETE",
+                    String.format("Posição removida | assetId=%d | portfolioId=%d", assetId, portfolioId));
+        }
         transactionRepository.flush();
 
         BigDecimal totalAmount = FinancialMathEngine.calculateTotalAmount(
@@ -415,6 +430,12 @@ public class PortfolioService {
                 .build();
 
         transactionRepository.save(consolidated);
-        return getPortfolioSummary(portfolioId, false);
+        PortfolioSummaryDTO result = getPortfolioSummary(portfolioId, false);
+        if (auditLogService != null) {
+            auditLogService.recordForCurrentUser(null, "ASSET_UPSERT",
+                    String.format("Posição atualizada | assetId=%d | qtd=%s | preço=%s",
+                            assetId, request.getQuantity(), request.getAveragePrice()));
+        }
+        return result;
     }
 }
