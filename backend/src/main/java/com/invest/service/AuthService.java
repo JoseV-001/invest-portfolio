@@ -90,7 +90,7 @@ public class AuthService {
         return new AuthResponseDTO(token, mapToDTO(user));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthResponseDTO login(AuthLoginRequestDTO request) {
         String normalizedEmail = request.email().trim().toLowerCase();
         User user = userRepository.findByEmailIgnoreCase(normalizedEmail).orElse(null);

@@ -111,7 +111,7 @@ public class AdminService {
         return new AdminAuditLogPageDTO(items, result.getTotalElements(), safePage, safeSize);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public UserDTO startImpersonation(Long targetUserId) {
         User target = userRepository.findById(targetUserId)
                 .orElseThrow(() -> new IllegalArgumentException("Usuário alvo não encontrado: " + targetUserId));
