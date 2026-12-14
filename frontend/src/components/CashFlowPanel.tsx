@@ -39,6 +39,8 @@ import { CashFlowHistoryChart } from './CashFlowHistoryChart';
 import { PurchaseSimulatorModal } from './PurchaseSimulatorModal';
 
 interface CashFlowPanelProps {
+  competence?: string;
+  onCompetenceChange?: (competence: string) => void;
   hideValues?: boolean;
   refreshSignal?: number;
   onNotify: (type: 'success' | 'error', text: string) => void;
@@ -68,11 +70,18 @@ const ALERT_STYLES: Record<BudgetAlertLevel, string> = {
 };
 
 export const CashFlowPanel: React.FC<CashFlowPanelProps> = ({
+  competence: controlledCompetence,
+  onCompetenceChange,
   hideValues = false,
   refreshSignal = 0,
   onNotify
 }) => {
-  const [competence, setCompetence] = useState<string>(getCurrentCompetence);
+  const [internalCompetence, setInternalCompetence] = useState<string>(getCurrentCompetence);
+  const competence = controlledCompetence ?? internalCompetence;
+  const setCompetence = (next: string) => {
+    setInternalCompetence(next);
+    onCompetenceChange?.(next);
+  };
   const [summary, setSummary] = useState<CashFlowSummary | null>(null);
   const [history, setHistory] = useState<CashFlowHistoryResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);

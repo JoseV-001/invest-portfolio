@@ -27,6 +27,7 @@ export interface PendingTickerAnalysis {
 interface AiChatDrawerProps {
   isOpen: boolean;
   portfolioId: number;
+  selectedCompetence?: string;
   hideValues?: boolean;
   pendingAnalysis: PendingTickerAnalysis | null;
   onClose: () => void;
@@ -44,8 +45,9 @@ interface DrawerEntry {
 
 const QUICK_PROMPTS = [
   'Avaliar saúde e diversificação da minha carteira',
+  'Consigo fazer uma compra parcelada este mês sem apertar meu orçamento?',
   'Como está minha exposição em Dólar (Nomad)?',
-  'Quais ativos estão puxando minha rentabilidade?'
+  'Resumo dos meus gastos, assinaturas e sobra livre deste mês'
 ];
 
 function renderInlineMarkdown(text: string): React.ReactNode[] {
@@ -387,6 +389,7 @@ const MultiAgentAnalysisCard: React.FC<{ analysis: AiAnalysisResponse }> = ({ an
 export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
   isOpen,
   portfolioId,
+  selectedCompetence,
   hideValues = false,
   pendingAnalysis,
   onClose,
@@ -476,7 +479,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
     setLoadingMode('chat');
 
     try {
-      const res = await sendAiChat(portfolioId, message, history);
+      const res = await sendAiChat(portfolioId, message, history, selectedCompetence);
       setEntries((prev) => [
         ...prev,
         {
@@ -529,7 +532,8 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
                 </span>
               </div>
               <p className="text-[11px] text-slate-400">
-                Gemini 3.1 Flash • Conectado à carteira real (B3 &amp; Nomad)
+                Gemini 3.1 Flash • Conectado à carteira real e ao Fluxo Mensal
+                {selectedCompetence ? ` (${selectedCompetence})` : ''}
               </p>
             </div>
           </div>

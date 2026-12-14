@@ -268,13 +268,19 @@ export function getExportPortfolioCsvUrl(portfolioId: number = 1): string {
 export async function sendAiChat(
   portfolioId: number,
   message: string,
-  history: AiChatTurn[]
+  history: AiChatTurn[],
+  competence?: string
 ): Promise<AiChatResponse> {
   const baseUrl = resolveApiBaseUrl();
   const res = await fetch(`${baseUrl}/ai/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ portfolioId, message, history })
+    body: JSON.stringify({
+      portfolioId,
+      message,
+      history,
+      ...(competence ? { competence } : {})
+    })
   });
   if (!res.ok) {
     throw new Error(await extractErrorMessage(res, 'Erro ao consultar Copiloto IA'));

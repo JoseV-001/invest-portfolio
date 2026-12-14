@@ -281,11 +281,17 @@ const HIDE_VALUES_STORAGE_KEY = 'invest-portfolio:hide-values';
 
 type DashboardTab = 'overview' | 'rebalance' | 'dividends' | 'cashflow' | 'transactions';
 
+function getCurrentCompetence(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
 export default function DashboardPage() {
   const [summary, setSummary] = useState<PortfolioSummary | null>(null);
   const [evolutionPoints, setEvolutionPoints] = useState<PortfolioEvolutionPoint[]>([]);
   const [evolutionLoading, setEvolutionLoading] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
+  const [selectedCompetence, setSelectedCompetence] = useState<string>(getCurrentCompetence);
   const [refreshSignal, setRefreshSignal] = useState<number>(0);
 
   const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
@@ -558,6 +564,8 @@ export default function DashboardPage() {
           />
         ) : activeTab === 'cashflow' ? (
           <CashFlowPanel
+            competence={selectedCompetence}
+            onCompetenceChange={setSelectedCompetence}
             hideValues={hideValues}
             refreshSignal={refreshSignal}
             onNotify={pushToast}
@@ -597,6 +605,7 @@ export default function DashboardPage() {
       <AiChatDrawer
         isOpen={isAiDrawerOpen}
         portfolioId={summary?.portfolioId || 1}
+        selectedCompetence={selectedCompetence}
         hideValues={hideValues}
         pendingAnalysis={pendingAiAnalysis}
         onClose={() => setIsAiDrawerOpen(false)}
