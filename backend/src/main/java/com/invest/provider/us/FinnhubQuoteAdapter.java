@@ -24,16 +24,22 @@ public class FinnhubQuoteAdapter implements QuoteProvider {
             @Value("${app.providers.finnhub.base-url:https://finnhub.io/api/v1}") String baseUrl,
             @Value("${app.providers.finnhub.token:}") String apiKey) {
         this.restClient = builder.baseUrl(baseUrl).build();
-        this.apiKey = apiKey;
+        this.apiKey = apiKey != null ? apiKey.trim() : "";
     }
 
     @Override
     public boolean supports(MarketType market) {
+        if (apiKey.isBlank()) {
+            return false;
+        }
         return market == MarketType.NYSE || market == MarketType.NASDAQ;
     }
 
     @Override
     public QuoteResult fetchQuote(Asset asset) {
+        if (apiKey.isBlank()) {
+            return null;
+        }
         FinnhubQuoteResponse response = restClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/quote")

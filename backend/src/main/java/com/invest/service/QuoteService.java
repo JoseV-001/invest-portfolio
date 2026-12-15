@@ -20,9 +20,8 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.concurrent.*;
 import java.util.concurrent.locks.ReentrantLock;
 
 @Service
@@ -34,6 +33,7 @@ public class QuoteService {
     private final AssetRepository assetRepository;
     private final QuoteHistoryRepository quoteHistoryRepository;
     private final ReentrantLock sequentialRefreshLock = new ReentrantLock(true);
+    private final ExecutorService quoteExecutor = Executors.newFixedThreadPool(8);
 
     @Autowired(required = false)
     private CurrencyService currencyService;
@@ -58,6 +58,55 @@ public class QuoteService {
         return fetchFromProvidersWithFallback(asset);
     }
 
+    /**
+     * Busca cotações de múltiplos ativos em paralelo (até 8 threads) com timeout curto por provedor (3s)
+     * e fallback imediato para a última cotação salva no banco.
+     */
+    public Map<Long, BigDecimal> getLatestPrices(Collection<Asset> assets, boolean refreshQuotes) {
+        if (assets == null || assets.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, CompletableFuture<BigDecimal>> futures = new LinkedHashMap<>();
+        for (Asset asset : assets) {
+            if (asset == null || asset.getId() == null) {
+                continue;
+            }
+            futures.put(asset.getId(), CompletableFuture.supplyAsync(
+                    () -> refreshQuotes ? refreshAndCachePrice(asset) : getLatestPrice(asset),
+                    quoteExecutor
+            ).completeOnTimeout(null, 3500, TimeUnit.MILLISECONDS));
+        }
+
+        Map<Long, BigDecimal> resolved = new HashMap<>(futures.size());
+        for (Map.Entry<Long, CompletableFuture<BigDecimal>> entry : futures.entrySet()) {
+            Long assetId = entry.getKey();
+            try {
+                BigDecimal price = entry.getValue().get(4, TimeUnit.SECONDS);
+                if (price != null && price.compareTo(BigDecimal.ZERO) > 0) {
+                    resolved.put(assetId, price);
+                } else {
+                    resolved.put(assetId, findLastKnownDbPrice(assetId));
+                }
+            } catch (Exception ex) {
+                resolved.put(assetId, findLastKnownDbPrice(assetId));
+            }
+        }
+        return resolved;
+    }
+
+    private BigDecimal findLastKnownDbPrice(Long assetId) {
+        if (assetId == null) {
+            return BigDecimal.ZERO;
+        }
+        try {
+            return quoteHistoryRepository.findFirstByAssetIdOrderByTimestampDesc(assetId)
+                    .map(QuoteHistory::getPrice)
+                    .orElse(BigDecimal.ZERO);
+        } catch (Exception ex) {
+            return BigDecimal.ZERO;
+        }
+    }
+
     public Instant getLatestQuoteTimestamp() {
         try {
             return quoteHistoryRepository.findFirstByOrderByTimestampDesc()
@@ -74,7 +123,8 @@ public class QuoteService {
                     || (asset.getAssetClass() == AssetClass.CRYPTO && provider.supports(MarketType.CRYPTO));
             if (supportsAsset) {
                 try {
-                    QuoteResult result = provider.fetchQuote(asset);
+                    QuoteResult result = CompletableFuture.supplyAsync(() -> provider.fetchQuote(asset), quoteExecutor)
+                            .get(3, TimeUnit.SECONDS);
                     if (result != null && result.price() != null && result.price().compareTo(BigDecimal.ZERO) > 0) {
                         BigDecimal adjustedPrice = convertToAssetCurrencyIfNeeded(result.price(), result.currency(), asset.getCurrency());
                         BigDecimal normalizedPrice = adjustedPrice.setScale(FinancialMathEngine.MONEY_SCALE, RoundingMode.HALF_UP);

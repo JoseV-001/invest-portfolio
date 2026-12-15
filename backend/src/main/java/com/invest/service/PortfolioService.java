@@ -123,7 +123,10 @@ public class PortfolioService {
         BigDecimal totalEquityNomadUsd = BigDecimal.ZERO;
         BigDecimal totalEquityNomadBrl = BigDecimal.ZERO;
 
-        // Processamento sequencial resiliente (evita 429 na Brapi e não quebra resumo se 1 ativo falhar)
+        // Pré-busca paralela (até 8 threads, timeout 3s/provedor) para evitar gargalo de cold-start
+        Map<Long, BigDecimal> prefetchedQuotes = quoteService.getLatestPrices(txByAsset.keySet(), refreshQuotes);
+
+        // Processamento resiliente por ativo
         for (Map.Entry<Asset, List<Transaction>> entry : txByAsset.entrySet()) {
             Asset asset = entry.getKey();
             List<Transaction> assetTxs = entry.getValue();
@@ -182,7 +185,10 @@ public class PortfolioService {
                     currentPrice = grossBrl.divide(currentQty, FinancialMathEngine.MONEY_SCALE, RoundingMode.HALF_UP);
                     totalEquityB3Brl = totalEquityB3Brl.add(grossBrl);
                 } else {
-                    currentPrice = resolveAssetPriceResiliently(asset, refreshQuotes, avgPrice);
+                    BigDecimal prefetched = asset.getId() != null ? prefetchedQuotes.get(asset.getId()) : null;
+                    currentPrice = (prefetched != null && prefetched.compareTo(BigDecimal.ZERO) > 0)
+                            ? prefetched
+                            : resolveAssetPriceResiliently(asset, refreshQuotes, avgPrice);
                     currentGrossValue = currentQty.multiply(currentPrice)
                             .setScale(FinancialMathEngine.MONEY_SCALE, RoundingMode.HALF_UP);
 

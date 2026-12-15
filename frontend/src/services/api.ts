@@ -139,24 +139,42 @@ export function resolveApiBaseUrl(): string {
   return '/api/v1';
 }
 
-async function authFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+async function authFetch(
+  input: RequestInfo | URL,
+  init: RequestInit = {},
+  timeoutMs: number = 15_000
+): Promise<Response> {
   const token = getAuthToken();
   const headers = new Headers(init.headers || {});
   if (token && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${token}`);
   }
   const mirrored = getImpersonateUser();
-  if (mirrored && !headers.has('X-Impersonate-User-Id')) {
-    headers.set('X-Impersonate-User-Id', String(mirrored.id));
-  }
-  const res = await fetch(input, { ...init, headers });
-  if (res.status === 401 && typeof window !== 'undefined') {
-    clearAuthSession();
-    if (!window.location.pathname.startsWith('/login')) {
-      window.location.replace('/login');
+  if (mirrored && mirrored.id != null && Number.isFinite(Number(mirrored.id)) && Number(mirrored.id) > 0) {
+    if (!headers.has('X-Impersonate-User-Id')) {
+      headers.set('X-Impersonate-User-Id', String(mirrored.id));
     }
   }
-  return res;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(input, { ...init, headers, signal: init.signal ?? controller.signal });
+    if (res.status === 401 && typeof window !== 'undefined') {
+      clearAuthSession();
+      if (!window.location.pathname.startsWith('/login')) {
+        window.location.replace('/login');
+      }
+    }
+    return res;
+  } catch (err: unknown) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw new Error('Tempo limite excedido ao comunicar com o servidor. Tente novamente.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function loginUser(email: string, password: string): Promise<AuthResponse> {
