@@ -357,7 +357,8 @@ export default function DashboardPage() {
       isFetchingRef.current = true;
       try {
         setIsRefreshing(true);
-        const data = await fetchPortfolioSummary(1, refresh);
+        const targetPortfolioId = currentUser?.portfolioId ?? getStoredUser()?.portfolioId ?? 1;
+        const data = await fetchPortfolioSummary(targetPortfolioId, refresh);
         setSummary({
           ...data,
           lastUpdatedAt: data.lastUpdatedAt || new Date().toISOString()
@@ -366,7 +367,7 @@ export default function DashboardPage() {
         setOfflineReason(null);
         setRefreshSignal((prev) => prev + 1);
         setEvolutionLoading(true);
-        fetchPortfolioEvolution(1)
+        fetchPortfolioEvolution(targetPortfolioId)
           .then((pts) => setEvolutionPoints(pts))
           .catch(() => {})
           .finally(() => setEvolutionLoading(false));
@@ -393,7 +394,7 @@ export default function DashboardPage() {
         setIsRefreshing(false);
       }
     },
-    [pushToast]
+    [pushToast, currentUser?.portfolioId]
   );
 
   useEffect(() => {

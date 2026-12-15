@@ -33,6 +33,7 @@ export interface AuthUser {
   name: string;
   email: string;
   role: string;
+  portfolioId?: number | null;
 }
 
 export interface AuthResponse {

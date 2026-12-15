@@ -93,6 +93,11 @@ class AuthAndIsolationTest {
         AuthResponseDTO logged = authService.login(new AuthLoginRequestDTO("maria@test.com", "segredo123"));
         assertThat(logged.token()).isNotBlank();
 
+        Portfolio ownedPortfolio = Portfolio.builder().id(42L).userId(UUID.randomUUID()).name("Admin").build();
+        when(userRepository.findById(10L)).thenReturn(Optional.of(stored));
+        when(portfolioRepository.findByOwnerIdOrderByIdAsc(10L)).thenReturn(List.of(ownedPortfolio));
+        assertThat(authService.getUserById(10L).portfolioId()).isEqualTo(42L);
+
         assertThatThrownBy(() -> authService.login(new AuthLoginRequestDTO("maria@test.com", "errada")))
                 .isInstanceOf(IllegalArgumentException.class);
     }

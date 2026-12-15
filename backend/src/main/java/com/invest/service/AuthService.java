@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -112,7 +113,7 @@ public class AuthService {
         return new AuthResponseDTO(token, mapToDTO(user));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public UserDTO getUserById(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
@@ -120,6 +121,19 @@ public class AuthService {
     }
 
     private UserDTO mapToDTO(User user) {
-        return new UserDTO(user.getId(), user.getName(), user.getEmail(), user.getRole());
+        List<Portfolio> owned = portfolioRepository.findByOwnerIdOrderByIdAsc(user.getId());
+        Portfolio primary;
+        if (owned.isEmpty()) {
+            primary = portfolioRepository.save(Portfolio.builder()
+                    .userId(UUID.randomUUID())
+                    .owner(user)
+                    .name("Minha Carteira")
+                    .description("Carteira consolidada pessoal")
+                    .baseCurrency(CurrencyType.BRL)
+                    .build());
+        } else {
+            primary = owned.get(0);
+        }
+        return new UserDTO(user.getId(), user.getName(), user.getEmail(), user.getRole(), primary.getId());
     }
 }

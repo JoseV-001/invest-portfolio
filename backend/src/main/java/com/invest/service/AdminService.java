@@ -117,6 +117,8 @@ public class AdminService {
                 .orElseThrow(() -> new IllegalArgumentException("Usuário alvo não encontrado: " + targetUserId));
         auditLogService.recordForCurrentUser(null, "ADMIN_MIRROR_START",
                 String.format("Espelhamento iniciado para %s (%s, id=%d)", target.getName(), target.getEmail(), target.getId()));
-        return new UserDTO(target.getId(), target.getName(), target.getEmail(), target.getRole());
+        List<Portfolio> owned = portfolioRepository.findByOwnerIdOrderByIdAsc(target.getId());
+        Long primaryPortfolioId = owned.isEmpty() ? null : owned.get(0).getId();
+        return new UserDTO(target.getId(), target.getName(), target.getEmail(), target.getRole(), primaryPortfolioId);
     }
 }
