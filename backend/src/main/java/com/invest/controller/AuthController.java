@@ -3,6 +3,7 @@ package com.invest.controller;
 import com.invest.dto.AuthLoginRequestDTO;
 import com.invest.dto.AuthRegisterRequestDTO;
 import com.invest.dto.AuthResponseDTO;
+import com.invest.dto.ChangePasswordRequestDTO;
 import com.invest.dto.UserDTO;
 import com.invest.security.CurrentUserProvider;
 import com.invest.service.AuthService;
@@ -42,5 +43,10 @@ public class AuthController {
     @GetMapping("/auth/me")
     public ResponseEntity<UserDTO> me() {
         return ResponseEntity.ok(authService.getUserById(currentUserProvider.getCurrentUserId()));
+    }
+
+    @PostMapping("/auth/change-password")
+    public ResponseEntity<UserDTO> changePassword(@Valid @RequestBody ChangePasswordRequestDTO request) {
+        return ResponseEntity.ok(authService.changePassword(currentUserProvider.getCurrentUserId(), request));
     }
 }

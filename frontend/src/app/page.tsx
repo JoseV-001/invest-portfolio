@@ -29,6 +29,7 @@ import { TransactionModal } from '../components/TransactionModal';
 import { EditPositionModal } from '../components/EditPositionModal';
 import { AiChatDrawer, PendingTickerAnalysis } from '../components/AiChatDrawer';
 import { MirrorBanner } from '../components/MirrorBanner';
+import { ChangePasswordModal } from '../components/ChangePasswordModal';
 import {
   AssetPosition,
   PortfolioEvolutionPoint,
@@ -314,6 +315,7 @@ export default function DashboardPage() {
   const [modalDefaultType, setModalDefaultType] = useState<TransactionType>('BUY');
   const [editingPosition, setEditingPosition] = useState<AssetPosition | null>(null);
   const [isAiDrawerOpen, setIsAiDrawerOpen] = useState(false);
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const [pendingAiAnalysis, setPendingAiAnalysis] = useState<PendingTickerAnalysis | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const isFetchingRef = useRef<boolean>(false);
@@ -484,6 +486,7 @@ export default function DashboardPage() {
         isLoading={isRefreshing}
         userName={currentUser?.name}
         userRole={currentUser?.role}
+        onOpenChangePassword={() => setIsChangePasswordOpen(true)}
         onLogout={() => {
           clearAuthSession();
           router.replace('/login');
@@ -638,6 +641,17 @@ export default function DashboardPage() {
           pushToast('success', `Novo aporte em ${req.ticker} registrado!`);
         }}
         onUpdatePosition={handleUpdatePosition}
+      />
+
+      <ChangePasswordModal
+        isOpen={Boolean(currentUser?.mustChangePassword) || isChangePasswordOpen}
+        forced={Boolean(currentUser?.mustChangePassword)}
+        onClose={() => setIsChangePasswordOpen(false)}
+        onSuccess={(updated) => {
+          setCurrentUser(updated);
+          setIsChangePasswordOpen(false);
+          pushToast('success', 'Senha atualizada com sucesso!');
+        }}
       />
 
       <AiChatDrawer

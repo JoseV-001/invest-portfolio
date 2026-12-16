@@ -7,6 +7,7 @@ public record AdminUserSummaryDTO(
         String name,
         String email,
         String role,
+        boolean mustChangePassword,
         Instant createdAt,
         int positionsCount,
         int cashFlowCount,

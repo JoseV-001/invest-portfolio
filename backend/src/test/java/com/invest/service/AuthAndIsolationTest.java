@@ -99,7 +99,7 @@ class AuthAndIsolationTest {
         assertThat(authService.getUserById(10L).portfolioId()).isEqualTo(42L);
 
         assertThatThrownBy(() -> authService.login(new AuthLoginRequestDTO("maria@test.com", "errada")))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(org.springframework.security.authentication.BadCredentialsException.class);
     }
 
     @Test

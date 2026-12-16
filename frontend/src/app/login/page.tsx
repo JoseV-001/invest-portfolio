@@ -26,12 +26,32 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    const cleanEmail = email.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(cleanEmail)) {
+      setError('E-mail inválido. Informe um endereço completo como nome@gmail.com.');
+      return;
+    }
+    if (mode === 'register') {
+      if (name.trim().length < 2) {
+        setError('Informe seu nome (mínimo 2 caracteres).');
+        return;
+      }
+      if (password.length < 8) {
+        setError('A senha deve ter no mínimo 8 caracteres.');
+        return;
+      }
+      if (!inviteCode.trim()) {
+        setError('Informe o código de convite.');
+        return;
+      }
+    }
     setLoading(true);
     try {
       if (mode === 'login') {
-        await loginUser(email.trim(), password);
+        await loginUser(cleanEmail, password);
       } else {
-        await registerUser(name.trim(), email.trim(), password, inviteCode.trim());
+        await registerUser(name.trim(), cleanEmail, password, inviteCode.trim());
       }
       router.replace('/');
     } catch (err: unknown) {
@@ -127,9 +147,9 @@ export default function LoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="•••••••• (mín. 8 caracteres no cadastro)"
                 required
-                minLength={6}
+                minLength={mode === 'register' ? 8 : 1}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-emerald-500"
               />
             </div>

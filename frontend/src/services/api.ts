@@ -34,6 +34,7 @@ export interface AuthUser {
   email: string;
   role: string;
   portfolioId?: number | null;
+  mustChangePassword?: boolean;
 }
 
 export interface AuthResponse {
@@ -46,11 +47,24 @@ export interface AdminUserSummary {
   name: string;
   email: string;
   role: string;
+  mustChangePassword?: boolean;
   createdAt: string;
   positionsCount: number;
   cashFlowCount: number;
   lastLoginAt?: string | null;
   lastLoginIp?: string | null;
+}
+
+export interface InviteCodeItem {
+  id: number;
+  code: string;
+  label?: string | null;
+  maxUses?: number | null;
+  usedCount: number;
+  expiresAt?: string | null;
+  active: boolean;
+  status: 'ATIVO' | 'EXPIRADO' | 'ESGOTADO' | 'REVOGADO' | string;
+  createdAt: string;
 }
 
 export interface AuditLogItem {
@@ -259,6 +273,73 @@ export async function startAdminImpersonation(targetUserId: number): Promise<Aut
   });
   if (!res.ok) {
     throw new Error(await extractErrorMessage(res, 'Não foi possível iniciar modo espelho'));
+  }
+  return res.json();
+}
+
+export async function changeMyPassword(currentPassword: string, newPassword: string): Promise<AuthUser> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await authFetch(`${baseUrl}/auth/change-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ currentPassword, newPassword })
+  });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao alterar senha'));
+  }
+  const updated = (await res.json()) as AuthUser;
+  if (typeof window !== 'undefined') {
+    window.localStorage.setItem(AUTH_USER_KEY, JSON.stringify(updated));
+  }
+  return updated;
+}
+
+export async function fetchAdminInvites(): Promise<InviteCodeItem[]> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await authFetch(`${baseUrl}/admin/invites`, { cache: 'no-store' });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao carregar códigos de convite'));
+  }
+  return res.json();
+}
+
+export async function createAdminInvite(payload: {
+  label?: string;
+  expiresInHours?: number | null;
+  maxUses?: number | null;
+}): Promise<InviteCodeItem> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await authFetch(`${baseUrl}/admin/invites`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao gerar código de convite'));
+  }
+  return res.json();
+}
+
+export async function deleteAdminInvite(id: number): Promise<void> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await authFetch(`${baseUrl}/admin/invites/${id}`, { method: 'DELETE' });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao apagar código de convite'));
+  }
+}
+
+export async function resetAdminUserPassword(
+  userId: number,
+  temporaryPassword?: string
+): Promise<{ temporaryPassword: string }> {
+  const baseUrl = resolveApiBaseUrl();
+  const res = await authFetch(`${baseUrl}/admin/users/${userId}/reset-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(temporaryPassword ? { temporaryPassword } : {})
+  });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao redefinir senha'));
   }
   return res.json();
 }

@@ -5,5 +5,6 @@ public record UserDTO(
         String name,
         String email,
         String role,
-        Long portfolioId
+        Long portfolioId,
+        boolean mustChangePassword
 ) {}

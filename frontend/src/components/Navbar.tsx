@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Clock, DollarSign, Eye, EyeOff, LogOut, PieChart, Plus, RefreshCw, ShieldCheck, Sparkles, User as UserIcon, WifiOff } from 'lucide-react';
+import { Clock, DollarSign, Eye, EyeOff, KeyRound, LogOut, PieChart, Plus, RefreshCw, ShieldCheck, Sparkles, User as UserIcon, WifiOff } from 'lucide-react';
 import { formatTimestampPtBr } from '../utils/formatters';
 
 interface NavbarProps {
@@ -17,6 +17,7 @@ interface NavbarProps {
   isLoading?: boolean;
   userName?: string;
   userRole?: string;
+  onOpenChangePassword?: () => void;
   onLogout?: () => void;
 }
 
@@ -32,6 +33,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   isLoading = false,
   userName,
   userRole,
+  onOpenChangePassword,
   onLogout
 }) => {
   return (
@@ -168,6 +170,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <UserIcon className="w-3.5 h-3.5 text-emerald-400" />
                 {userName}
               </span>
+              {onOpenChangePassword && (
+                <button
+                  type="button"
+                  onClick={onOpenChangePassword}
+                  className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 hover:text-white transition"
+                  title="Alterar Senha"
+                >
+                  <KeyRound className="w-3.5 h-3.5 text-emerald-400" />
+                  <span className="hidden lg:inline">Alterar Senha</span>
+                </button>
+              )}
               {onLogout && (
                 <button
                   type="button"
