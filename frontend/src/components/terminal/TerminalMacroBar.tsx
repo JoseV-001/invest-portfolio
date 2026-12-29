@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, ArrowLeft, RefreshCw, Terminal as TerminalIcon } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, RefreshCw, Sparkles, Terminal as TerminalIcon } from 'lucide-react';
 import { TerminalMacro, TerminalMacroIndicator } from '../../types';
 
 interface TerminalMacroBarProps {
@@ -10,6 +10,7 @@ interface TerminalMacroBarProps {
   lastGeneratedAt?: string | null;
   isLoading: boolean;
   onRefresh: () => void;
+  onOpenAi: () => void;
 }
 
 function formatBrtTime(iso?: string | null): string {
@@ -70,7 +71,7 @@ const MacroChip: React.FC<{ indicator?: TerminalMacroIndicator | null; fallbackL
       {isError ? (
         <span className="text-xs font-bold text-red-400">N/D</span>
       ) : (
-        <span className="text-xs font-bold text-amber-400 tabular-nums">
+        <span className="text-xs font-bold text-violet-400 tabular-nums">
           {indicator?.unit === 'BRL' ? 'R$ ' : ''}
           {Number(indicator?.value).toLocaleString('pt-BR', {
             minimumFractionDigits: decimals,
@@ -88,7 +89,8 @@ export const TerminalMacroBar: React.FC<TerminalMacroBarProps> = ({
   macro,
   lastGeneratedAt,
   isLoading,
-  onRefresh
+  onRefresh,
+  onOpenAi
 }) => {
   const [nowClock, setNowClock] = useState<string>('');
 
@@ -113,12 +115,12 @@ export const TerminalMacroBar: React.FC<TerminalMacroBarProps> = ({
       <div className="flex items-center gap-3">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-zinc-800 hover:border-amber-500/60 bg-zinc-950 text-[11px] text-zinc-300 hover:text-amber-400 transition"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-zinc-800 hover:border-violet-500/60 bg-zinc-950 text-[11px] text-zinc-300 hover:text-violet-300 transition"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Dashboard</span>
         </Link>
-        <div className="flex items-center gap-1.5 text-amber-400 font-bold text-xs tracking-wider">
+        <div className="flex items-center gap-1.5 text-violet-400 font-bold text-xs tracking-wider">
           <TerminalIcon className="w-4 h-4" />
           <span>INVEST TERMINAL</span>
           <span className="text-[10px] text-zinc-500 font-normal hidden sm:inline">BR</span>
@@ -142,9 +144,18 @@ export const TerminalMacroBar: React.FC<TerminalMacroBarProps> = ({
         )}
         <button
           type="button"
+          onClick={onOpenAi}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-purple-500/60 bg-purple-600/20 hover:bg-purple-600/30 text-purple-200 text-[11px] font-bold transition"
+          title="Abrir Copiloto IA (atalho: A)"
+        >
+          <Sparkles className="w-3 h-3 text-purple-300" />
+          <span>[A] COPILOTO IA</span>
+        </button>
+        <button
+          type="button"
           onClick={onRefresh}
           disabled={isLoading}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-amber-500/50 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 text-[11px] font-bold transition disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-violet-500/50 bg-violet-500/10 hover:bg-violet-500/20 text-violet-300 text-[11px] font-bold transition disabled:opacity-50"
           title="Atualizar dados (atalho: R — cooldown 25s)"
         >
           <RefreshCw className={`w-3 h-3 ${isLoading ? 'animate-spin' : ''}`} />

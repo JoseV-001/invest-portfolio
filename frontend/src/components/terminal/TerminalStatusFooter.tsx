@@ -61,6 +61,7 @@ export const TerminalStatusFooter: React.FC<TerminalStatusFooterProps> = ({ sour
       <div className="text-zinc-500 hidden lg:block">
         Atalhos: <span className="text-zinc-300">↑/↓</span> ativo ·{' '}
         <span className="text-zinc-300">1–4</span> período ·{' '}
+        <span className="text-zinc-300">A</span> IA ·{' '}
         <span className="text-zinc-300">R</span> atualizar
       </div>
     </footer>

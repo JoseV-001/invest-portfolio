@@ -11,6 +11,7 @@ import {
 } from '../../services/api';
 import { TerminalHistoryResponse, TerminalRange, TerminalSnapshotResponse } from '../../types';
 import { MirrorBanner } from '../../components/MirrorBanner';
+import { AiChatDrawer, PendingTickerAnalysis } from '../../components/AiChatDrawer';
 import { TerminalMacroBar } from '../../components/terminal/TerminalMacroBar';
 import { TerminalAssetsList } from '../../components/terminal/TerminalAssetsList';
 import { TerminalAreaChart } from '../../components/terminal/TerminalAreaChart';
@@ -20,6 +21,9 @@ import { TerminalStatusFooter } from '../../components/terminal/TerminalStatusFo
 export default function TerminalPage() {
   const router = useRouter();
   const [authReady, setAuthReady] = useState(false);
+  const [portfolioId, setPortfolioId] = useState<number>(1);
+  const [isAiOpen, setIsAiOpen] = useState(false);
+  const [pendingAnalysis, setPendingAnalysis] = useState<PendingTickerAnalysis | null>(null);
   const [snapshot, setSnapshot] = useState<TerminalSnapshotResponse | null>(null);
   const [selectedTicker, setSelectedTicker] = useState<string | null>(null);
   const [range, setRange] = useState<TerminalRange>('3mo');
@@ -79,8 +83,11 @@ export default function TerminalPage() {
       return;
     }
     fetchCurrentUser()
-      .then(() => {
-        if (active) setAuthReady(true);
+      .then((user) => {
+        if (active) {
+          if (user?.portfolioId) setPortfolioId(user.portfolioId);
+          setAuthReady(true);
+        }
       })
       .catch(() => {
         clearAuthSession();
@@ -155,6 +162,9 @@ export default function TerminalPage() {
       } else if (e.key === 'r' || e.key === 'R') {
         e.preventDefault();
         handleManualRefresh();
+      } else if (e.key === 'a' || e.key === 'A') {
+        e.preventDefault();
+        setIsAiOpen((prev) => !prev);
       }
     };
 
@@ -164,13 +174,18 @@ export default function TerminalPage() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-black text-amber-400 font-mono flex items-center justify-center text-xs tracking-widest uppercase">
+      <div className="min-h-screen bg-black text-violet-400 font-mono flex items-center justify-center text-xs tracking-widest uppercase">
         Inicializando Terminal...
       </div>
     );
   }
 
   const selectedAsset = snapshot?.assets.find((a) => a.ticker === selectedTicker) ?? null;
+
+  const handleAnalyzeTicker = (ticker: string) => {
+    setPendingAnalysis({ ticker, nonce: Date.now() });
+    setIsAiOpen(true);
+  };
 
   return (
     <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-black text-zinc-100 font-mono flex flex-col">
@@ -181,6 +196,7 @@ export default function TerminalPage() {
         lastGeneratedAt={snapshot?.generatedAt}
         isLoading={loadingSnapshot}
         onRefresh={handleManualRefresh}
+        onOpenAi={() => setIsAiOpen(true)}
       />
 
       {errorMsg && (
@@ -189,7 +205,7 @@ export default function TerminalPage() {
           <button
             type="button"
             onClick={() => loadSnapshot(false)}
-            className="underline text-amber-400 ml-3"
+            className="underline text-violet-400 ml-3"
           >
             Tentar novamente
           </button>
@@ -211,10 +227,22 @@ export default function TerminalPage() {
           onRangeChange={setRange}
         />
 
-        <TerminalAssetMetrics asset={selectedAsset} history={history} />
+        <TerminalAssetMetrics
+          asset={selectedAsset}
+          history={history}
+          onAnalyzeWithAi={handleAnalyzeTicker}
+        />
       </main>
 
       <TerminalStatusFooter sources={snapshot?.sources ?? []} />
+
+      <AiChatDrawer
+        isOpen={isAiOpen}
+        portfolioId={portfolioId}
+        pendingAnalysis={pendingAnalysis}
+        onClose={() => setIsAiOpen(false)}
+        onConsumePendingAnalysis={() => setPendingAnalysis(null)}
+      />
     </div>
   );
 }
