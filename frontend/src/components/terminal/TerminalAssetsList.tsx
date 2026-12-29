@@ -77,13 +77,13 @@ export const TerminalAssetsList: React.FC<TerminalAssetsListProps> = ({
                     }
                     className={`cursor-pointer border-b border-zinc-900 transition ${
                       active
-                        ? 'bg-amber-500/15 border-l-2 border-l-amber-400'
+                        ? 'bg-violet-500/15 border-l-2 border-l-violet-400'
                         : 'hover:bg-zinc-900/70'
                     }`}
                   >
                     <td className="py-1.5 px-2.5">
                       <div className="flex items-center gap-1.5">
-                        <span className={`font-bold ${active ? 'text-amber-400' : asset.benchmark ? 'text-orange-400' : 'text-zinc-100'}`}>
+                        <span className={`font-bold ${active ? 'text-violet-300' : asset.benchmark ? 'text-purple-400' : 'text-zinc-100'}`}>
                           {asset.ticker}
                         </span>
                         {isErr && <XCircle className="w-3 h-3 text-red-400 shrink-0" />}

@@ -107,7 +107,7 @@ export const TerminalAreaChart: React.FC<TerminalAreaChartProps> = ({
       <div className="px-4 py-2 border-b border-zinc-800 bg-zinc-950 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-sm font-bold text-amber-400">{asset?.ticker || '—'}</span>
+            <span className="text-sm font-bold text-violet-400">{asset?.ticker || '—'}</span>
             <span className="text-xs text-zinc-400 truncate max-w-[260px]">{asset?.name || ''}</span>
             {history?.currency && (
               <span className="text-[10px] px-1.5 py-0.5 border border-zinc-800 text-zinc-400">
@@ -119,7 +119,7 @@ export const TerminalAreaChart: React.FC<TerminalAreaChartProps> = ({
             {hovered ? (
               <>
                 <span className="text-zinc-400">{hovered.date}</span>
-                <span className="text-amber-300 font-bold">Fech.: {formatNum(hovered.close, isBenchmark)}</span>
+                <span className="text-violet-300 font-bold">Fech.: {formatNum(hovered.close, isBenchmark)}</span>
                 <span className="text-zinc-400">
                   Máx/Mín: {formatNum(hovered.high, isBenchmark)} / {formatNum(hovered.low, isBenchmark)}
                 </span>
@@ -158,7 +158,7 @@ export const TerminalAreaChart: React.FC<TerminalAreaChartProps> = ({
               onClick={() => onRangeChange(r.value)}
               className={`px-2.5 py-1 text-[11px] font-bold border transition ${
                 range === r.value
-                  ? 'border-amber-400 bg-amber-500/20 text-amber-300'
+                  ? 'border-violet-400 bg-violet-500/20 text-violet-200'
                   : 'border-zinc-800 bg-black text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
               }`}
               title={`Período ${r.label} (atalho: ${r.key})`}
@@ -188,7 +188,7 @@ export const TerminalAreaChart: React.FC<TerminalAreaChartProps> = ({
       {/* Área do gráfico SVG */}
       <div className="flex-1 flex items-center justify-center p-2 min-h-[260px] relative">
         {isLoading ? (
-          <div className="text-xs text-amber-400 animate-pulse tracking-widest uppercase">
+          <div className="text-xs text-violet-400 animate-pulse tracking-widest uppercase">
             Carregando série histórica...
           </div>
         ) : !chart || points.length === 0 ? (
@@ -212,8 +212,8 @@ export const TerminalAreaChart: React.FC<TerminalAreaChartProps> = ({
           >
             <defs>
               <linearGradient id="amberAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.35" />
-                <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.02" />
+                <stop offset="0%" stopColor="#a855f7" stopOpacity="0.38" />
+                <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.02" />
               </linearGradient>
             </defs>
 
@@ -264,9 +264,9 @@ export const TerminalAreaChart: React.FC<TerminalAreaChartProps> = ({
               </g>
             )}
 
-            {/* Área e linha âmbar */}
+            {/* Área e linha violeta */}
             <path d={chart.areaPath} fill="url(#amberAreaGrad)" />
-            <path d={chart.linePath} fill="none" stroke="#f59e0b" strokeWidth="2" />
+            <path d={chart.linePath} fill="none" stroke="#a855f7" strokeWidth="2" />
 
             {/* Crosshair no hover */}
             {hoverIdx !== null && points[hoverIdx] && (
@@ -276,7 +276,7 @@ export const TerminalAreaChart: React.FC<TerminalAreaChartProps> = ({
                   y1={padT}
                   x2={chart.toX(hoverIdx)}
                   y2={padT + plotH}
-                  stroke="#fb923c"
+                  stroke="#c084fc"
                   strokeWidth="1"
                   strokeDasharray="3 3"
                 />
@@ -284,7 +284,7 @@ export const TerminalAreaChart: React.FC<TerminalAreaChartProps> = ({
                   cx={chart.toX(hoverIdx)}
                   cy={chart.toY(Number(points[hoverIdx].close))}
                   r="4"
-                  fill="#fb923c"
+                  fill="#c084fc"
                   stroke="#000000"
                   strokeWidth="1.5"
                 />

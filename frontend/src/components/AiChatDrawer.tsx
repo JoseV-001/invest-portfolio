@@ -72,7 +72,7 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
       parts.push(
         <code
           key={keyIdx++}
-          className="px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700/70 text-emerald-300 text-[11px] font-mono"
+          className="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-violet-300 text-[11px] font-mono"
         >
           {token.slice(1, -1)}
         </code>
@@ -596,10 +596,10 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
                       type="button"
                       disabled={loadingMode !== 'idle'}
                       onClick={() => void handleSendMessage(q)}
-                      className="text-left px-3.5 py-2.5 rounded-xl bg-slate-900/75 hover:bg-slate-800/90 border border-slate-800 hover:border-emerald-500/40 text-xs text-slate-200 transition-all flex items-center justify-between gap-2 group"
+                      className="text-left px-3.5 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 hover:border-violet-500/50 text-xs text-zinc-200 transition-all flex items-center justify-between gap-2 group"
                     >
                       <span>{q}</span>
-                      <Sparkles className="w-3.5 h-3.5 text-slate-500 group-hover:text-emerald-400 shrink-0" />
+                      <Sparkles className="w-3.5 h-3.5 text-zinc-500 group-hover:text-violet-400 shrink-0" />
                     </button>
                   ))}
                 </div>
@@ -615,7 +615,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
                     type="button"
                     disabled={loadingMode !== 'idle'}
                     onClick={() => void handleSendMessage(q)}
-                    className="px-2.5 py-1 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/40 text-[11px] text-slate-300 whitespace-nowrap transition-all disabled:opacity-50"
+                    className="px-2.5 py-1 rounded-full bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 hover:border-violet-500/50 text-[11px] text-zinc-300 whitespace-nowrap transition-all disabled:opacity-50"
                   >
                     {q}
                   </button>
@@ -630,10 +630,10 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
                   <div
                     className={`rounded-2xl px-4 py-3 border ${
                       entry.role === 'user'
-                        ? 'max-w-[85%] bg-emerald-500/15 border-emerald-500/35 text-emerald-50'
+                        ? 'max-w-[85%] bg-violet-500/15 border-violet-500/40 text-violet-50'
                         : entry.isError
                         ? 'w-full bg-rose-500/10 border-rose-500/35 text-rose-200'
-                        : 'w-full bg-slate-900/85 border-slate-800/90 text-slate-100'
+                        : 'w-full bg-zinc-950 border-zinc-800 text-zinc-100'
                     }`}
                   >
                     {entry.analysis ? (
@@ -655,18 +655,18 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
 
           {/* Loading Indicator */}
           {loadingMode !== 'idle' && (
-            <div className="rounded-2xl bg-slate-900/85 border border-emerald-500/30 px-4 py-3 flex items-center gap-3">
-              <Loader2 className="w-4 h-4 text-emerald-400 animate-spin shrink-0" />
+            <div className="rounded-2xl bg-zinc-950 border border-violet-500/40 px-4 py-3 flex items-center gap-3">
+              <Loader2 className="w-4 h-4 text-violet-400 animate-spin shrink-0" />
               <div className="text-xs">
-                <p className="font-semibold text-emerald-300">
+                <p className="font-semibold text-violet-300">
                   {loadingMode === 'analyze'
                     ? `Executando equipe TradingAgents para ${analyzingTicker}...`
                     : 'Copiloto IA pensando...'}
                 </p>
-                <p className="text-[11px] text-slate-400 mt-0.5">
+                <p className="text-[11px] text-zinc-400 mt-0.5">
                   {loadingMode === 'analyze'
                     ? 'Rodando analistas Técnico, Sentimento, Notícias, Fundamentos e debate Bull/Bear/Risco.'
-                    : 'Consultando posições consolidadas, rentabilidade e câmbio USD/BRL via Gemini Flash.'}
+                    : 'Consultando posições consolidadas, rentabilidade e câmbio USD/BRL.'}
                 </p>
               </div>
             </div>
@@ -681,7 +681,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
             e.preventDefault();
             void handleSendMessage();
           }}
-          className="p-4 border-t border-slate-800/80 bg-slate-950/90"
+          className="p-4 border-t border-zinc-800 bg-black"
         >
           <div className="flex items-center gap-2">
             <input
@@ -690,12 +690,12 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
               onChange={(e) => setInput(e.target.value)}
               disabled={loadingMode !== 'idle'}
               placeholder="Pergunte sobre sua carteira ou peça uma análise..."
-              className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-emerald-500/70 focus:outline-none text-xs text-white placeholder-slate-500 disabled:opacity-60"
+              className="flex-1 px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-violet-500/70 focus:outline-none text-xs text-white placeholder-zinc-500 disabled:opacity-60"
             />
             <button
               type="submit"
               disabled={!input.trim() || loadingMode !== 'idle'}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-semibold text-xs transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white font-semibold text-xs transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loadingMode !== 'idle' ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

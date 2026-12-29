@@ -37,17 +37,17 @@ export const Navbar: React.FC<NavbarProps> = ({
   onLogout
 }) => {
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-xl supports-[backdrop-filter]:bg-slate-950/65 shadow-lg shadow-black/20">
+    <header className="sticky top-0 z-40 border-b border-zinc-800/90 bg-black/85 backdrop-blur-xl supports-[backdrop-filter]:bg-black/75 shadow-lg shadow-black/40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
         {/* Brand & Status */}
         <div className="flex items-center gap-3.5">
-          <div className="relative p-2.5 rounded-xl bg-gradient-to-br from-emerald-500/20 via-emerald-500/10 to-teal-500/5 border border-emerald-500/30 text-emerald-400 shadow-inner">
+          <div className="relative p-2.5 rounded-xl bg-gradient-to-br from-violet-500/25 via-purple-500/15 to-black border border-violet-500/40 text-violet-400 shadow-inner">
             <PieChart className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2.5">
               <h1 className="font-bold text-base sm:text-lg tracking-tight text-white">
-                Invest<span className="text-emerald-400">Portfolio</span>
+                Invest<span className="text-violet-400">Portfolio</span>
               </h1>
               {isOfflineDemo ? (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
@@ -55,8 +55,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   Modo Demo
                 </span>
               ) : (
-                <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-violet-500/15 text-violet-300 border border-violet-500/30">
+                  <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse" />
                   Live
                 </span>
               )}
@@ -97,13 +97,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           )}
 
-          {/* Botão Modo Terminal (Bloomberg BR) */}
+          {/* Botão Modo Terminal (Black + Violet) */}
           <Link
             href="/terminal"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-black hover:bg-zinc-900 border border-amber-500/40 text-xs font-mono font-semibold text-amber-400 transition-all"
-            title="Abrir Modo Terminal (Bloomberg BR)"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-black hover:bg-zinc-900 border border-violet-500/45 text-xs font-mono font-semibold text-violet-300 transition-all"
+            title="Abrir Modo Terminal"
           >
-            <Terminal className="w-3.5 h-3.5 text-amber-400" />
+            <Terminal className="w-3.5 h-3.5 text-violet-400" />
             <span className="hidden sm:inline">Terminal</span>
           </Link>
 
@@ -147,10 +147,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onOpenAiCopilot}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-gradient-to-r from-indigo-500/20 via-slate-900 to-emerald-500/20 hover:from-indigo-500/30 hover:to-emerald-500/30 border border-emerald-500/35 hover:border-emerald-400/60 text-xs font-semibold text-emerald-200 transition-all shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-gradient-to-r from-violet-600/25 via-zinc-950 to-purple-600/25 hover:from-violet-600/35 hover:to-purple-600/35 border border-violet-500/45 hover:border-violet-400/70 text-xs font-semibold text-violet-200 transition-all shadow-sm"
             title="Abrir Copiloto Financeiro IA (Chat & TradingAgents)"
           >
-            <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+            <Sparkles className="w-3.5 h-3.5 text-violet-400" />
             <span className="hidden sm:inline">Copiloto IA</span>
           </button>
 
@@ -158,7 +158,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onNewTransaction}
-            className="inline-flex items-center gap-1.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-semibold text-xs px-3.5 py-2 rounded-lg transition-all shadow-md shadow-emerald-950/50 active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white font-semibold text-xs px-3.5 py-2 rounded-lg transition-all shadow-md shadow-violet-950/60 active:scale-[0.98]"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Novo Lançamento</span>
