@@ -24,6 +24,9 @@ import {
   PurchaseSimulationResponse,
   QuoteLookupResponse,
   RebalanceSuggestion,
+  TerminalHistoryResponse,
+  TerminalRange,
+  TerminalSnapshotResponse,
   TransactionRequest,
   TransactionResponse
 } from '../types';
@@ -753,6 +756,33 @@ export async function fetchPortfolioBenchmark(
   );
   if (!res.ok) {
     throw new Error(await extractErrorMessage(res, 'Erro ao carregar benchmark Carteira vs CDI'));
+  }
+  return res.json();
+}
+
+export async function getTerminalSnapshot(force: boolean = false): Promise<TerminalSnapshotResponse> {
+  const baseUrl = resolveApiBaseUrl();
+  const params = new URLSearchParams();
+  if (force) params.set('force', 'true');
+  const qs = params.toString();
+  const res = await authFetch(`${baseUrl}/terminal/snapshot${qs ? `?${qs}` : ''}`, { cache: 'no-store' });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, 'Erro ao carregar snapshot do Modo Terminal'));
+  }
+  return res.json();
+}
+
+export async function getTerminalHistory(
+  ticker: string,
+  range: TerminalRange = '3mo',
+  force: boolean = false
+): Promise<TerminalHistoryResponse> {
+  const baseUrl = resolveApiBaseUrl();
+  const params = new URLSearchParams({ ticker, range });
+  if (force) params.set('force', 'true');
+  const res = await authFetch(`${baseUrl}/terminal/history?${params.toString()}`, { cache: 'no-store' });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, `Erro ao carregar histórico de ${ticker}`));
   }
   return res.json();
 }

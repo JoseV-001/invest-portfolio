@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Clock, DollarSign, Eye, EyeOff, KeyRound, LogOut, PieChart, Plus, RefreshCw, ShieldCheck, Sparkles, User as UserIcon, WifiOff } from 'lucide-react';
+import { Clock, DollarSign, Eye, EyeOff, KeyRound, LogOut, PieChart, Plus, RefreshCw, ShieldCheck, Sparkles, Terminal, User as UserIcon, WifiOff } from 'lucide-react';
 import { formatTimestampPtBr } from '../utils/formatters';
 
 interface NavbarProps {
@@ -96,6 +96,16 @@ export const Navbar: React.FC<NavbarProps> = ({
               </span>
             </div>
           )}
+
+          {/* Botão Modo Terminal (Bloomberg BR) */}
+          <Link
+            href="/terminal"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-black hover:bg-zinc-900 border border-amber-500/40 text-xs font-mono font-semibold text-amber-400 transition-all"
+            title="Abrir Modo Terminal (Bloomberg BR)"
+          >
+            <Terminal className="w-3.5 h-3.5 text-amber-400" />
+            <span className="hidden sm:inline">Terminal</span>
+          </Link>
 
           {/* Botão Ocultar/Mostrar Valores */}
           <button

@@ -431,3 +431,88 @@ export interface PortfolioBenchmarkResponse {
   usdBrlTotalChangePercent: number;
   series: BenchmarkPoint[];
 }
+
+export type TerminalDataStatus = 'OK' | 'STALE' | 'ERROR';
+export type TerminalRange = '1mo' | '3mo' | '6mo' | '1y';
+
+export interface TerminalSourceStatus {
+  source: string;
+  status: TerminalDataStatus;
+  updatedAt: string | null;
+  stale: boolean;
+  message: string | null;
+}
+
+export interface TerminalMacroIndicator {
+  key: string;
+  label: string;
+  value: number | null;
+  unit: string;
+  referenceDate: string | null;
+  updatedAt: string | null;
+  stale: boolean;
+  status: TerminalDataStatus;
+  errorMessage: string | null;
+}
+
+export interface TerminalMacro {
+  selicMeta: TerminalMacroIndicator;
+  ipca12m: TerminalMacroIndicator;
+  ptaxVenda: TerminalMacroIndicator;
+}
+
+export interface TerminalAssetRow {
+  ticker: string;
+  name: string;
+  assetClass: string | null;
+  market: string | null;
+  currency: string | null;
+  benchmark: boolean;
+  price: number | null;
+  previousClose: number | null;
+  changePercent: number | null;
+  dayHigh: number | null;
+  dayLow: number | null;
+  volume: number | null;
+  quoteDate: string | null;
+  quantity: number | null;
+  averagePrice: number | null;
+  totalValueBrl: number | null;
+  profitLossBrl: number | null;
+  profitLossPercent: number | null;
+  updatedAt: string | null;
+  stale: boolean;
+  status: TerminalDataStatus;
+  errorMessage: string | null;
+}
+
+export interface TerminalSnapshotResponse {
+  macro: TerminalMacro;
+  assets: TerminalAssetRow[];
+  sources: TerminalSourceStatus[];
+  generatedAt: string;
+}
+
+export interface TerminalOhlcPoint {
+  date: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number | null;
+}
+
+export interface TerminalHistoryResponse {
+  ticker: string;
+  range: TerminalRange;
+  currency: string | null;
+  points: TerminalOhlcPoint[];
+  periodHigh: number | null;
+  periodLow: number | null;
+  periodChangePercent: number | null;
+  updatedAt: string | null;
+  stale: boolean;
+  status: TerminalDataStatus;
+  source: string;
+  errorMessage: string | null;
+}
