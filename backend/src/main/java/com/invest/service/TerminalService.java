@@ -167,7 +167,7 @@ public class TerminalService {
         }
 
         try {
-            TerminalHistoryResponseDTO fresh = fetchYahooHistory(ticker, yahooTicker, range);
+            TerminalHistoryResponseDTO fresh = fetchYahooHistoryWithCryptoFallback(ticker, yahooTicker, range);
             CachedEntry<TerminalHistoryResponseDTO> saved = cacheStore.put(cacheKey, fresh, force);
             return new TerminalHistoryResponseDTO(
                     fresh.ticker(), fresh.range(), fresh.currency(), fresh.points(),
@@ -310,7 +310,7 @@ public class TerminalService {
         }
 
         try {
-            YahooQuoteSnapshot fresh = fetchYahooQuote(yahooTicker);
+            YahooQuoteSnapshot fresh = fetchYahooQuoteWithCryptoFallback(yahooTicker);
             CachedEntry<YahooQuoteSnapshot> saved = cacheStore.put(cacheKey, fresh, force);
             return new YahooQuoteSnapshot(
                     fresh.price(), fresh.previousClose(), fresh.changePercent(),
@@ -332,6 +332,32 @@ public class TerminalService {
                     null, null, null, null, null, null, null, null,
                     null, false, "ERROR", "Ticker indisponível ou deslistado (" + reason + ")"
             );
+        }
+    }
+
+    private YahooQuoteSnapshot fetchYahooQuoteWithCryptoFallback(String yahooTicker) {
+        try {
+            return fetchYahooQuote(yahooTicker);
+        } catch (Exception primaryErr) {
+            if (yahooTicker.endsWith("-BRL")) {
+                String base = yahooTicker.substring(0, yahooTicker.length() - 4);
+                String usdTicker = "SUI".equals(base) ? "SUI20947-USD" : base + "-USD";
+                return fetchYahooQuote(usdTicker);
+            }
+            throw primaryErr;
+        }
+    }
+
+    private TerminalHistoryResponseDTO fetchYahooHistoryWithCryptoFallback(String displayTicker, String yahooTicker, String range) {
+        try {
+            return fetchYahooHistory(displayTicker, yahooTicker, range);
+        } catch (Exception primaryErr) {
+            if (yahooTicker.endsWith("-BRL")) {
+                String base = yahooTicker.substring(0, yahooTicker.length() - 4);
+                String usdTicker = "SUI".equals(base) ? "SUI20947-USD" : base + "-USD";
+                return fetchYahooHistory(displayTicker, usdTicker, range);
+            }
+            throw primaryErr;
         }
     }
 
@@ -431,8 +457,8 @@ public class TerminalService {
             BigDecimal h = high != null ? high.setScale(4, RoundingMode.HALF_UP) : c;
             BigDecimal l = low != null ? low.setScale(4, RoundingMode.HALF_UP) : c;
 
-            if (periodHigh == null || h.compareTo(periodHigh) > 0) periodHigh = h;
-            if (periodLow == null || l.compareTo(periodLow) < 0) periodLow = l;
+            if (h.compareTo(BigDecimal.ZERO) > 0 && (periodHigh == null || h.compareTo(periodHigh) > 0)) periodHigh = h;
+            if (l.compareTo(BigDecimal.ZERO) > 0 && (periodLow == null || l.compareTo(periodLow) < 0)) periodLow = l;
 
             String date = Instant.ofEpochSecond(timestamps.get(i)).atZone(BRT).toLocalDate().toString();
             points.add(new TerminalOhlcPointDTO(date, o, h, l, c, vol));
