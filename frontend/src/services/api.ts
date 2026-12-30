@@ -555,7 +555,8 @@ export async function sendAiChat(
   portfolioId: number,
   message: string,
   history: AiChatTurn[],
-  competence?: string
+  competence?: string,
+  model?: string
 ): Promise<AiChatResponse> {
   const baseUrl = resolveApiBaseUrl();
   const res = await authFetch(`${baseUrl}/ai/chat`, {
@@ -565,7 +566,8 @@ export async function sendAiChat(
       portfolioId,
       message,
       history,
-      ...(competence ? { competence } : {})
+      ...(competence ? { competence } : {}),
+      ...(model ? { model } : {})
     })
   });
   if (!res.ok) {

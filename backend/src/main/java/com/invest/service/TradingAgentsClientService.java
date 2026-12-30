@@ -156,6 +156,9 @@ public class TradingAgentsClientService {
         payload.put("message", request.getMessage());
         payload.put("history", request.getHistory() != null ? request.getHistory() : List.of());
         payload.put("portfolio_context", portfolioContext);
+        if (request.getModel() != null && !request.getModel().isBlank()) {
+            payload.put("model", request.getModel().trim());
+        }
         return payload;
     }
 

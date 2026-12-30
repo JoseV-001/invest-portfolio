@@ -18,5 +18,7 @@ public class AiChatRequestDTO {
     @NotBlank(message = "A mensagem não pode estar vazia")
     private String message;
 
+    private String model;
+
     private List<AiChatTurnDTO> history = List.of();
 }

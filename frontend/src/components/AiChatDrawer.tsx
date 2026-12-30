@@ -43,6 +43,15 @@ interface DrawerEntry {
   isError?: boolean;
 }
 
+const AI_MODELS = [
+  { id: 'gemini-3.1-flash-lite', label: '3.1 Flash-Lite' },
+  { id: 'gemini-2.5-flash', label: '2.5 Flash' },
+  { id: 'gemini-2.5-pro', label: '2.5 Pro' },
+  { id: 'gemini-2.0-flash', label: '2.0 Flash' }
+] as const;
+
+const AI_MODEL_STORAGE_KEY = 'invest_copilot_model';
+
 const QUICK_PROMPTS = [
   'Avaliar saúde e diversificação da minha carteira',
   'Consigo fazer uma compra parcelada este mês sem apertar meu orçamento?',
@@ -399,7 +408,21 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
   const [input, setInput] = useState('');
   const [loadingMode, setLoadingMode] = useState<'idle' | 'chat' | 'analyze'>('idle');
   const [analyzingTicker, setAnalyzingTicker] = useState<string | null>(null);
+  const [selectedModel, setSelectedModel] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = window.localStorage.getItem(AI_MODEL_STORAGE_KEY);
+      if (saved && AI_MODELS.some((m) => m.id === saved)) return saved;
+    }
+    return AI_MODELS[0].id;
+  });
   const endRef = useRef<HTMLDivElement | null>(null);
+
+  const handleSelectModel = (modelId: string) => {
+    setSelectedModel(modelId);
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(AI_MODEL_STORAGE_KEY, modelId);
+    }
+  };
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -479,7 +502,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
     setLoadingMode('chat');
 
     try {
-      const res = await sendAiChat(portfolioId, message, history, selectedCompetence);
+      const res = await sendAiChat(portfolioId, message, history, selectedCompetence, selectedModel);
       setEntries((prev) => [
         ...prev,
         {
@@ -517,9 +540,9 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
       {/* Drawer Panel */}
       <aside className="relative z-10 w-full max-w-xl h-full bg-black/95 border-l border-zinc-800/90 shadow-2xl shadow-black flex flex-col">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-zinc-800/80 flex items-center justify-between gap-3 bg-gradient-to-r from-black via-zinc-950/80 to-emerald-950/25">
+        <div className="px-5 py-4 border-b border-zinc-800/80 flex items-center justify-between gap-3 bg-gradient-to-r from-black via-zinc-950/90 to-violet-950/35">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-gradient-to-br from-emerald-500/20 to-indigo-500/20 border border-emerald-500/35 text-emerald-300">
+            <div className="p-2.5 rounded-xl bg-gradient-to-br from-violet-500/25 to-purple-600/20 border border-violet-500/40 text-violet-300">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
@@ -527,12 +550,12 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
                 <h2 className="text-sm font-bold text-white tracking-tight">
                   Copiloto Financeiro IA
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 text-violet-300 border border-violet-500/35">
                   TradingAgents
                 </span>
               </div>
               <p className="text-[11px] text-zinc-400">
-                Gemini 3.1 Flash • Conectado à carteira real e ao Fluxo Mensal
+                {AI_MODELS.find((m) => m.id === selectedModel)?.label || selectedModel} • Conectado à carteira real e ao Fluxo Mensal
                 {selectedCompetence ? ` (${selectedCompetence})` : ''}
               </p>
             </div>
@@ -561,6 +584,30 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
           </div>
         </div>
 
+        {/* Model Switcher Bar */}
+        <div className="px-5 py-2.5 border-b border-zinc-800/80 bg-zinc-950/90 flex items-center justify-between gap-2">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 whitespace-nowrap">
+            Modelo IA
+          </span>
+          <div className="flex items-center gap-1 overflow-x-auto">
+            {AI_MODELS.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                disabled={loadingMode !== 'idle'}
+                onClick={() => handleSelectModel(m.id)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition whitespace-nowrap disabled:opacity-50 ${
+                  selectedModel === m.id
+                    ? 'bg-violet-600/25 border-violet-500/60 text-violet-200'
+                    : 'bg-black border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Privacy Notice when hidden */}
         {hideValues && (
           <div className="px-5 py-2 bg-amber-500/10 border-b border-amber-500/20 text-[11px] text-amber-200/90 flex items-center justify-between">
@@ -573,7 +620,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
           {entries.length === 0 ? (
             <div className="space-y-5 pt-4">
               <div className="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-4 space-y-2">
-                <div className="flex items-center gap-2 text-emerald-300 text-xs font-semibold">
+                <div className="flex items-center gap-2 text-violet-300 text-xs font-semibold">
                   <Bot className="w-4 h-4" />
                   <span>Assessor &amp; Equipe Multi-Agente Prontos</span>
                 </div>
