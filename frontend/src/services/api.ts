@@ -559,17 +559,21 @@ export async function sendAiChat(
   model?: string
 ): Promise<AiChatResponse> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await authFetch(`${baseUrl}/ai/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      portfolioId,
-      message,
-      history,
-      ...(competence ? { competence } : {}),
-      ...(model ? { model } : {})
-    })
-  });
+  const res = await authFetch(
+    `${baseUrl}/ai/chat`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        portfolioId,
+        message,
+        history,
+        ...(competence ? { competence } : {}),
+        ...(model ? { model } : {})
+      })
+    },
+    180_000
+  );
   if (!res.ok) {
     throw new Error(await extractErrorMessage(res, 'Erro ao consultar Copiloto IA'));
   }
@@ -581,11 +585,15 @@ export async function analyzeTickerWithAi(
   options?: { date?: string; analysts?: string[]; fast?: boolean }
 ): Promise<AiAnalysisResponse> {
   const baseUrl = resolveApiBaseUrl();
-  const res = await authFetch(`${baseUrl}/ai/analyze/${encodeURIComponent(ticker.trim())}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(options || {})
-  });
+  const res = await authFetch(
+    `${baseUrl}/ai/analyze/${encodeURIComponent(ticker.trim())}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(options || {})
+    },
+    180_000
+  );
   if (!res.ok) {
     throw new Error(await extractErrorMessage(res, `Erro ao analisar ${ticker} com TradingAgents`));
   }
