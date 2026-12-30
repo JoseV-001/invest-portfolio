@@ -44,7 +44,6 @@ interface DrawerEntry {
 }
 
 const AI_MODELS = [
-  { id: 'gemini-3.5-flash-lite', label: '3.5 Flash-Lite' },
   { id: 'gemini-4-helium', label: '4 Helium' },
   { id: 'gemini-4-neon-low', label: '4 Neon Low' },
   { id: 'gemini-4-neon-medium', label: '4 Neon Medium' }
@@ -353,7 +352,7 @@ const MultiAgentAnalysisCard: React.FC<{ analysis: AiAnalysisResponse }> = ({ an
             </span>
           </div>
           <p className="text-[11px] text-zinc-400 mt-0.5">
-            Análise Multi-Agente • TradingAgents ({analysis.model || 'gemini-3.5-flash-lite'})
+            Análise Multi-Agente • TradingAgents ({analysis.model || 'gemini-4-helium'})
           </p>
         </div>
 
