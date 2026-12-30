@@ -45,7 +45,8 @@ interface DrawerEntry {
 
 const AI_MODELS = [
   { id: 'gemini-3.1-flash-lite', label: '3.1 Flash-Lite' },
-  { id: 'gemini-4-hydrogen', label: '4 Hydrogen' }
+  { id: 'gemini-3.5-flash-lite', label: '3.5 Flash-Lite' },
+  { id: 'gemini-4-helium', label: '4 Helium' }
 ] as const;
 
 const AI_MODEL_STORAGE_KEY = 'invest_copilot_model';
