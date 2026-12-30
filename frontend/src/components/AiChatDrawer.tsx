@@ -351,7 +351,7 @@ const MultiAgentAnalysisCard: React.FC<{ analysis: AiAnalysisResponse }> = ({ an
             </span>
           </div>
           <p className="text-[11px] text-zinc-400 mt-0.5">
-            Análise Multi-Agente • TradingAgents ({analysis.model || 'gemini-3.1-flash-lite'})
+            Análise Multi-Agente • TradingAgents ({analysis.model || 'gemini-3.5-flash-lite'})
           </p>
         </div>
 
