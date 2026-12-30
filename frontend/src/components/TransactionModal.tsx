@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import { X, Check, Search, RefreshCw, Sparkles, AlertCircle } from 'lucide-react';
@@ -334,20 +334,20 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div className="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl max-h-[92vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-950/40">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-800 bg-black/40">
           <div>
             <h3 className="text-base font-bold text-white">Novo Lançamento na Carteira</h3>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-[11px] text-zinc-400 mt-0.5">
               Suporte completo a B3, EUA (Nomad) e Criptoativos (BTC) com até 8 casas decimais
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -364,7 +364,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           {/* Linha 1: Ticker + Operação */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
             <div className="sm:col-span-7">
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
                 {isFixedIncomeMode ? 'Código / Identificador CDB' : 'Ticker do Ativo'}
               </label>
               <div className="flex gap-2">
@@ -377,7 +377,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   }
                   value={ticker}
                   onChange={(e) => handleTickerChange(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-semibold text-white uppercase placeholder-slate-600 focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3.5 py-2 bg-black border border-zinc-800 rounded-xl text-xs font-semibold text-white uppercase placeholder-slate-600 focus:outline-none focus:border-violet-500"
                   required={!isFixedIncomeMode}
                 />
                 {!isFixedIncomeMode && (
@@ -386,7 +386,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                     onClick={handleLookupQuote}
                     disabled={!ticker.trim() || fetchingQuote}
                     title="Consultar cotação ao vivo"
-                    className="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400 rounded-xl text-xs font-medium transition-colors disabled:opacity-40 inline-flex items-center gap-1.5 shrink-0"
+                    className="px-3 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-emerald-400 rounded-xl text-xs font-medium transition-colors disabled:opacity-40 inline-flex items-center gap-1.5 shrink-0"
                   >
                     {fetchingQuote ? (
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -400,7 +400,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             </div>
 
             <div className="sm:col-span-5">
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
                 Tipo de Operação
               </label>
               <select
@@ -413,7 +413,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                     if (!quantity) setQuantity('1');
                   }
                 }}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-violet-500"
               >
                 <option value="BUY">Compra (Aporte)</option>
                 <option value="SELL">Venda</option>
@@ -439,15 +439,15 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           )}
 
           {/* Linha 2: Seletores explícitos de Classe do Ativo, Mercado e Nome */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/80">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-black/60 border border-zinc-800/80">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
                 Classe do Ativo
               </label>
               <select
                 value={assetClass}
                 onChange={(e) => handleAssetClassChange(e.target.value as AssetClass)}
-                className="w-full px-2.5 py-2 bg-slate-900 border border-slate-700/80 rounded-lg text-xs text-white font-medium focus:outline-none focus:border-emerald-500"
+                className="w-full px-2.5 py-2 bg-zinc-950 border border-zinc-800/80 rounded-lg text-xs text-white font-medium focus:outline-none focus:border-violet-500"
               >
                 {ASSET_CLASS_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -458,13 +458,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
                 Bolsa / Mercado
               </label>
               <select
                 value={market}
                 onChange={(e) => handleMarketChange(e.target.value as MarketType)}
-                className="w-full px-2.5 py-2 bg-slate-900 border border-slate-700/80 rounded-lg text-xs text-white font-medium focus:outline-none focus:border-emerald-500"
+                className="w-full px-2.5 py-2 bg-zinc-950 border border-zinc-800/80 rounded-lg text-xs text-white font-medium focus:outline-none focus:border-violet-500"
               >
                 <option value="B3">B3 (Brasil)</option>
                 <option value="NYSE">NYSE (EUA)</option>
@@ -474,7 +474,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
                 Nome da Empresa/Fundo
               </label>
               <input
@@ -482,7 +482,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 placeholder="Opcional (ex: iShares S&P 500)"
                 value={assetName}
                 onChange={(e) => setAssetName(e.target.value)}
-                className="w-full px-2.5 py-2 bg-slate-900 border border-slate-700/80 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                className="w-full px-2.5 py-2 bg-zinc-950 border border-zinc-800/80 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-violet-500"
               />
             </div>
           </div>
@@ -494,14 +494,14 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 <span className="text-xs font-semibold text-emerald-300">
                   Renda Fixa Pós-Fixada (CDB atrelado ao CDI / BCB)
                 </span>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[10px] text-zinc-400">
                   Correção diária automática via Série 12 BCB
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-medium text-slate-300 mb-1">
+                  <label className="block text-[11px] font-medium text-zinc-300 mb-1">
                     Nome / Emissor do Título
                   </label>
                   <input
@@ -516,13 +516,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                         setTicker(buildCdbTickerSlug(val));
                       }
                     }}
-                    className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3.5 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-violet-500"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-300 mb-1">
+                  <label className="block text-[11px] font-medium text-zinc-300 mb-1">
                     Valor Aplicado (R$)
                   </label>
                   <input
@@ -536,13 +536,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                         setInvestedAmountInput(val);
                       }
                     }}
-                    className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3.5 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-violet-500"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-300 mb-1">
+                  <label className="block text-[11px] font-medium text-zinc-300 mb-1">
                     Percentual do CDI (%)
                   </label>
                   <input
@@ -556,7 +556,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                         setCdiPercentage(val);
                       }
                     }}
-                    className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3.5 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-violet-500"
                     required
                   />
                 </div>
@@ -565,15 +565,15 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           ) : (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-300">
+                <span className="text-xs font-semibold text-zinc-300">
                   Dimensionamento da Ordem
                 </span>
-                <div className="inline-flex bg-slate-950 border border-slate-800 rounded-lg p-0.5 text-[11px] font-medium">
+                <div className="inline-flex bg-black border border-zinc-800 rounded-lg p-0.5 text-[11px] font-medium">
                   <button
                     type="button"
                     onClick={() => setInputMode('QTY')}
                     className={`px-2.5 py-1 rounded-md transition-colors ${
-                      inputMode === 'QTY' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'
+                      inputMode === 'QTY' ? 'bg-zinc-900 text-white' : 'text-zinc-400 hover:text-white'
                     }`}
                   >
                     Por Quantidade
@@ -582,7 +582,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                     type="button"
                     onClick={() => setInputMode('AMOUNT')}
                     className={`px-2.5 py-1 rounded-md transition-colors ${
-                      inputMode === 'AMOUNT' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'
+                      inputMode === 'AMOUNT' ? 'bg-zinc-900 text-white' : 'text-zinc-400 hover:text-white'
                     }`}
                   >
                     Por Valor ({currency})
@@ -593,13 +593,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {inputMode === 'QTY' ? (
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                    <label className="block text-[11px] font-medium text-zinc-400 mb-1">
                       {isIncomeType
                         ? 'Cotas (ou 1 p/ valor total)'
                         : isSplitType
                         ? 'Fator (ex: 2 p/ 1:2)'
                         : 'Quantidade'}{' '}
-                      <span className="text-slate-500">(até 8 decimais)</span>
+                      <span className="text-zinc-500">(até 8 decimais)</span>
                     </label>
                     <input
                       type="text"
@@ -612,13 +612,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                           setQuantity(val);
                         }
                       }}
-                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3.5 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-violet-500"
                       required
                     />
                   </div>
                 ) : (
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                    <label className="block text-[11px] font-medium text-zinc-400 mb-1">
                       Valor Financeiro ({currency})
                     </label>
                     <input
@@ -632,16 +632,16 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                           setAmountInput(val);
                         }
                       }}
-                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3.5 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-violet-500"
                       required
                     />
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                  <label className="block text-[11px] font-medium text-zinc-400 mb-1">
                     {isIncomeType ? `Valor por Cota / Recebido (${currency})` : `Preço Unitário (${currency})`}{' '}
-                    <span className="text-slate-500">{inputMode === 'QTY' && !isIncomeType && !isSplitType ? '(vazio = mercado)' : ''}</span>
+                    <span className="text-zinc-500">{inputMode === 'QTY' && !isIncomeType && !isSplitType ? '(vazio = mercado)' : ''}</span>
                   </label>
                   <input
                     type="text"
@@ -654,7 +654,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                         setUnitPrice(val);
                       }
                     }}
-                    className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3.5 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-violet-500"
                     required={inputMode === 'AMOUNT'}
                   />
                 </div>
@@ -664,23 +664,23 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
           {/* Preview Financeiro Consolidado */}
           {estimatedTotalNative !== null && (
-            <div className="p-3.5 bg-slate-950/90 border border-slate-800 rounded-xl space-y-1.5 text-xs tabular-nums">
+            <div className="p-3.5 bg-black/90 border border-zinc-800 rounded-xl space-y-1.5 text-xs tabular-nums">
               {inputMode === 'AMOUNT' && !isNaN(computedQuantity) && (
-                <div className="flex justify-between text-slate-400">
+                <div className="flex justify-between text-zinc-400">
                   <span>Cotas fracionárias calculadas:</span>
                   <span className="font-semibold text-emerald-300">
                     {computedQuantity.toFixed(8)} cotas
                   </span>
                 </div>
               )}
-              <div className="flex justify-between text-slate-300">
+              <div className="flex justify-between text-zinc-300">
                 <span>Total estimado da ordem:</span>
                 <span className="font-bold text-white">
                   {formatNativeCurrency(estimatedTotalNative, currency, 2)}
                 </span>
               </div>
               {currency === 'USD' && (
-                <div className="flex justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
+                <div className="flex justify-between text-[11px] text-zinc-400 pt-1 border-t border-zinc-800/80">
                   <span>Equivalente consolidado em BRL (R$ {usdRate.toFixed(2)}):</span>
                   <span className="font-semibold text-amber-300">
                     {formatBrl(estimatedTotalNative * usdRate)}
@@ -693,7 +693,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           {/* Linha 4: Moeda, Corretora, Data, Taxas */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
-              <label className="block text-[11px] font-medium text-slate-400 mb-1">Moeda</label>
+              <label className="block text-[11px] font-medium text-zinc-400 mb-1">Moeda</label>
               <select
                 value={currency}
                 onChange={(e) => {
@@ -701,7 +701,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   setCurrency(curr);
                   setBroker(curr === 'USD' ? 'Nomad' : 'Banco Inter');
                 }}
-                className="w-full px-2.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-2.5 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-violet-500"
               >
                 <option value="BRL">BRL (R$)</option>
                 <option value="USD">USD (US$)</option>
@@ -709,31 +709,31 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-400 mb-1">Corretora</label>
+              <label className="block text-[11px] font-medium text-zinc-400 mb-1">Corretora</label>
               <input
                 type="text"
                 value={broker}
                 onChange={(e) => setBroker(e.target.value)}
-                className="w-full px-2.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-2.5 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-violet-500"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-400 mb-1">
+              <label className="block text-[11px] font-medium text-zinc-400 mb-1">
                 {isFixedIncomeMode ? 'Data da Aplicação' : 'Data'}
               </label>
               <input
                 type="date"
                 value={transactionDate}
                 onChange={(e) => setTransactionDate(e.target.value)}
-                className="w-full px-2.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-2.5 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-violet-500"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-400 mb-1">Taxas</label>
+              <label className="block text-[11px] font-medium text-zinc-400 mb-1">Taxas</label>
               <input
                 type="text"
                 inputMode="decimal"
@@ -743,35 +743,35 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                     setFees(e.target.value);
                   }
                 }}
-                className="w-full px-2.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-emerald-500"
+                className="w-full px-2.5 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-violet-500"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] font-medium text-slate-400 mb-1">Observações</label>
+            <label className="block text-[11px] font-medium text-zinc-400 mb-1">Observações</label>
             <input
               type="text"
               placeholder="Opcional (ex: Aporte mensal dividendos)"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500"
+              className="w-full px-3.5 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-violet-500"
             />
           </div>
 
           {/* Botões */}
-          <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-800/80">
+          <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-zinc-800/80">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+              className="px-4 py-2 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 transition-colors"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 transition-all shadow-md disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white transition-all shadow-md disabled:opacity-50"
             >
               <Check className="w-4 h-4 stroke-[2.5]" />
               <span>{loading ? 'Salvando...' : 'Confirmar Lançamento'}</span>

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -31,7 +31,7 @@ export const MirrorBanner: React.FC = () => {
           setMirrored(null);
           router.push('/admin');
         }}
-        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] transition"
+        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-[11px] transition"
       >
         <XCircle className="w-3.5 h-3.5" />
         Encerrar Espelho

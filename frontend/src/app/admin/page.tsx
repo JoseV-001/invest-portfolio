@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -59,7 +59,7 @@ const ACTION_BADGE: Record<string, { label: string; cls: string }> = {
   PASSWORD_CHANGED: { label: 'Troca Senha', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' },
   ADMIN_PASSWORD_RESET: { label: 'Reset Senha', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/35' },
   INVITE_CREATED: { label: 'Convite +', cls: 'bg-violet-500/15 text-violet-300 border-violet-500/35' },
-  INVITE_DELETED: { label: 'Convite -', cls: 'bg-slate-800 text-slate-300 border-slate-700' },
+  INVITE_DELETED: { label: 'Convite -', cls: 'bg-zinc-900 text-zinc-300 border-zinc-800' },
   ASSET_UPSERT: { label: 'Aporte', cls: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35' },
   ASSET_DELETE: { label: 'Remoção Ativo', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/35' },
   CASHFLOW_CREATE: { label: 'Fluxo +', cls: 'bg-teal-500/15 text-teal-300 border-teal-500/35' },
@@ -71,7 +71,7 @@ const ACTION_BADGE: Record<string, { label: string; cls: string }> = {
 const INVITE_STATUS_BADGE: Record<string, string> = {
   ATIVO: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
   EXPIRADO: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
-  ESGOTADO: 'bg-slate-800 text-slate-300 border-slate-700',
+  ESGOTADO: 'bg-zinc-900 text-zinc-300 border-zinc-800',
   REVOGADO: 'bg-rose-500/15 text-rose-300 border-rose-500/35'
 };
 
@@ -219,8 +219,8 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+    <div className="min-h-screen bg-black text-zinc-100">
+      <header className="border-b border-zinc-800 bg-zinc-950/80 backdrop-blur sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-violet-500/20 border border-violet-500/40 text-violet-300">
@@ -228,7 +228,7 @@ export default function AdminPage() {
             </div>
             <div>
               <h1 className="text-sm sm:text-base font-bold text-white">Painel Administrativo</h1>
-              <p className="text-[11px] text-slate-400">Usuários, Convites, Modo Espelho e Auditoria</p>
+              <p className="text-[11px] text-zinc-400">Usuários, Convites, Modo Espelho e Auditoria</p>
             </div>
           </div>
 
@@ -237,7 +237,7 @@ export default function AdminPage() {
               type="button"
               onClick={() => void loadData()}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold text-zinc-200 border border-zinc-800 disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               Atualizar
@@ -261,7 +261,7 @@ export default function AdminPage() {
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border transition ${
               tab === 'users'
                 ? 'bg-violet-500/15 text-violet-200 border-violet-500/40'
-                : 'bg-slate-900/60 text-slate-400 border-slate-800 hover:text-white'
+                : 'bg-zinc-950/60 text-zinc-400 border-zinc-800 hover:text-white'
             }`}
           >
             <Users className="w-4 h-4" />
@@ -273,7 +273,7 @@ export default function AdminPage() {
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border transition ${
               tab === 'invites'
                 ? 'bg-violet-500/15 text-violet-200 border-violet-500/40'
-                : 'bg-slate-900/60 text-slate-400 border-slate-800 hover:text-white'
+                : 'bg-zinc-950/60 text-zinc-400 border-zinc-800 hover:text-white'
             }`}
           >
             <Ticket className="w-4 h-4" />
@@ -285,7 +285,7 @@ export default function AdminPage() {
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border transition ${
               tab === 'logs'
                 ? 'bg-violet-500/15 text-violet-200 border-violet-500/40'
-                : 'bg-slate-900/60 text-slate-400 border-slate-800 hover:text-white'
+                : 'bg-zinc-950/60 text-zinc-400 border-zinc-800 hover:text-white'
             }`}
           >
             <Activity className="w-4 h-4" />
@@ -300,9 +300,9 @@ export default function AdminPage() {
         )}
 
         {tab === 'users' ? (
-          <div className="rounded-2xl bg-slate-900/80 border border-slate-800 overflow-x-auto">
+          <div className="rounded-2xl bg-zinc-950/80 border border-zinc-800 overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950/70 text-slate-400 uppercase text-[10px]">
+              <thead className="bg-black/70 text-zinc-400 uppercase text-[10px]">
                 <tr>
                   <th className="py-3 px-4">Usuário</th>
                   <th className="py-3 px-3">Role</th>
@@ -313,9 +313,9 @@ export default function AdminPage() {
                   <th className="py-3 px-4 text-right">Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-zinc-800/70">
                 {users.map((u) => (
-                  <tr key={u.id} className="hover:bg-slate-800/30">
+                  <tr key={u.id} className="hover:bg-zinc-900/30">
                     <td className="py-3 px-4">
                       <div className="font-bold text-white flex items-center gap-2">
                         <span>{u.name}</span>
@@ -325,20 +325,20 @@ export default function AdminPage() {
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-slate-400">{u.email}</div>
+                      <div className="text-[11px] text-zinc-400">{u.email}</div>
                     </td>
                     <td className="py-3 px-3">
                       <span
                         className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
                           u.role === 'ADMIN'
                             ? 'bg-violet-500/15 text-violet-300 border-violet-500/35'
-                            : 'bg-slate-800 text-slate-300 border-slate-700'
+                            : 'bg-zinc-900 text-zinc-300 border-zinc-800'
                         }`}
                       >
                         {u.role}
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-slate-400 font-mono text-[11px]">
+                    <td className="py-3 px-3 text-zinc-400 font-mono text-[11px]">
                       {formatDateTimeBrt(u.createdAt)}
                     </td>
                     <td className="py-3 px-3 text-center font-bold text-emerald-300 tabular-nums">
@@ -347,9 +347,9 @@ export default function AdminPage() {
                     <td className="py-3 px-3 text-center font-bold text-sky-300 tabular-nums">
                       {u.cashFlowCount}
                     </td>
-                    <td className="py-3 px-3 text-[11px] text-slate-300 font-mono">
+                    <td className="py-3 px-3 text-[11px] text-zinc-300 font-mono">
                       <div>{formatDateTimeBrt(u.lastLoginAt)}</div>
-                      {u.lastLoginIp && <div className="text-slate-500">{u.lastLoginIp}</div>}
+                      {u.lastLoginIp && <div className="text-zinc-500">{u.lastLoginIp}</div>}
                     </td>
                     <td className="py-3 px-4 text-right">
                       <div className="inline-flex items-center gap-1.5">
@@ -360,7 +360,7 @@ export default function AdminPage() {
                             setCustomTempPwd('');
                             setGeneratedTempPwd(null);
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800"
                         >
                           <KeyRound className="w-3.5 h-3.5 text-emerald-400" />
                           Redefinir Senha
@@ -385,24 +385,24 @@ export default function AdminPage() {
           <div className="space-y-4">
             <form
               onSubmit={handleCreateInvite}
-              className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
+              className="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
             >
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Etiqueta (opcional)</label>
+                <label className="block text-[11px] text-zinc-400 mb-1">Etiqueta (opcional)</label>
                 <input
                   type="text"
                   value={inviteLabel}
                   onChange={(e) => setInviteLabel(e.target.value)}
                   placeholder="Ex: Jorge, Família"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-800 text-xs text-white"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Limite de Usos</label>
+                <label className="block text-[11px] text-zinc-400 mb-1">Limite de Usos</label>
                 <select
                   value={inviteMaxUses}
                   onChange={(e) => setInviteMaxUses(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-800 text-xs text-white"
                 >
                   <option value="1">1 uso</option>
                   <option value="5">5 usos</option>
@@ -410,11 +410,11 @@ export default function AdminPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Validade</label>
+                <label className="block text-[11px] text-zinc-400 mb-1">Validade</label>
                 <select
                   value={inviteExpiresHours}
                   onChange={(e) => setInviteExpiresHours(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-800 text-xs text-white"
                 >
                   <option value="1">1 hora</option>
                   <option value="24">24 horas</option>
@@ -426,16 +426,16 @@ export default function AdminPage() {
               <button
                 type="submit"
                 disabled={creatingInvite}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-black disabled:opacity-50"
               >
                 <Plus className="w-4 h-4" />
                 Gerar Convite
               </button>
             </form>
 
-            <div className="rounded-2xl bg-slate-900/80 border border-slate-800 overflow-x-auto">
+            <div className="rounded-2xl bg-zinc-950/80 border border-zinc-800 overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-950/70 text-slate-400 uppercase text-[10px]">
+                <thead className="bg-black/70 text-zinc-400 uppercase text-[10px]">
                   <tr>
                     <th className="py-3 px-4">Código</th>
                     <th className="py-3 px-3">Etiqueta</th>
@@ -445,24 +445,24 @@ export default function AdminPage() {
                     <th className="py-3 px-4 text-right">Ações</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-zinc-800/70">
                   {invites.map((inv) => (
-                    <tr key={inv.id} className="hover:bg-slate-800/30">
+                    <tr key={inv.id} className="hover:bg-zinc-900/30">
                       <td className="py-3 px-4 font-mono font-bold text-white">{inv.code}</td>
-                      <td className="py-3 px-3 text-slate-300">{inv.label || '—'}</td>
+                      <td className="py-3 px-3 text-zinc-300">{inv.label || '—'}</td>
                       <td className="py-3 px-3">
                         <span
                           className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
-                            INVITE_STATUS_BADGE[inv.status] || 'bg-slate-800 text-slate-300 border-slate-700'
+                            INVITE_STATUS_BADGE[inv.status] || 'bg-zinc-900 text-zinc-300 border-zinc-800'
                           }`}
                         >
                           {inv.status}
                         </span>
                       </td>
-                      <td className="py-3 px-3 text-center font-mono text-slate-300">
+                      <td className="py-3 px-3 text-center font-mono text-zinc-300">
                         {inv.usedCount} / {inv.maxUses ?? '∞'}
                       </td>
-                      <td className="py-3 px-3 font-mono text-[11px] text-slate-400">
+                      <td className="py-3 px-3 font-mono text-[11px] text-zinc-400">
                         {inv.expiresAt ? formatDateTimeBrt(inv.expiresAt) : 'Nunca'}
                       </td>
                       <td className="py-3 px-4 text-right">
@@ -470,7 +470,7 @@ export default function AdminPage() {
                           <button
                             type="button"
                             onClick={() => void copyText(`code-${inv.id}`, inv.code)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800"
                           >
                             {copiedKey === `code-${inv.id}` ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                             Copiar Código
@@ -486,7 +486,7 @@ export default function AdminPage() {
                           <button
                             type="button"
                             onClick={() => void handleDeleteInvite(inv.id)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10"
+                            className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10"
                             title="Apagar convite"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -497,7 +497,7 @@ export default function AdminPage() {
                   ))}
                   {invites.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-slate-500">
+                      <td colSpan={6} className="py-8 text-center text-zinc-500">
                         Nenhum código de convite gerado ainda.
                       </td>
                     </tr>
@@ -508,11 +508,11 @@ export default function AdminPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-3 p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+            <div className="flex flex-wrap items-center gap-3 p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800">
               <select
                 value={filterUserId}
                 onChange={(e) => setFilterUserId(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                className="px-3 py-2 rounded-xl bg-black border border-zinc-800 text-xs text-white"
               >
                 <option value="">Todos os usuários</option>
                 {users.map((u) => (
@@ -525,7 +525,7 @@ export default function AdminPage() {
               <select
                 value={filterAction}
                 onChange={(e) => setFilterAction(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                className="px-3 py-2 rounded-xl bg-black border border-zinc-800 text-xs text-white"
               >
                 <option value="">Todas as ações</option>
                 {Object.entries(ACTION_BADGE).map(([k, v]) => (
@@ -536,20 +536,20 @@ export default function AdminPage() {
               </select>
 
               <div className="relative flex-1 min-w-[200px]">
-                <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQ}
                   onChange={(e) => setSearchQ(e.target.value)}
                   placeholder="Buscar por IP, e-mail ou detalhe..."
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-black border border-zinc-800 text-xs text-white"
                 />
               </div>
             </div>
 
-            <div className="rounded-2xl bg-slate-900/80 border border-slate-800 overflow-x-auto">
+            <div className="rounded-2xl bg-zinc-950/80 border border-zinc-800 overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-950/70 text-slate-400 uppercase text-[10px]">
+                <thead className="bg-black/70 text-zinc-400 uppercase text-[10px]">
                   <tr>
                     <th className="py-3 px-4">Data / Hora (BRT)</th>
                     <th className="py-3 px-3">Usuário</th>
@@ -558,20 +558,20 @@ export default function AdminPage() {
                     <th className="py-3 px-4">IP</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-zinc-800/70">
                   {(logsPage?.items || []).map((item) => {
                     const badge = ACTION_BADGE[item.action] || {
                       label: item.action,
-                      cls: 'bg-slate-800 text-slate-300 border-slate-700'
+                      cls: 'bg-zinc-900 text-zinc-300 border-zinc-800'
                     };
                     return (
-                      <tr key={item.id} className="hover:bg-slate-800/30">
-                        <td className="py-3 px-4 font-mono text-[11px] text-slate-400 whitespace-nowrap">
+                      <tr key={item.id} className="hover:bg-zinc-900/30">
+                        <td className="py-3 px-4 font-mono text-[11px] text-zinc-400 whitespace-nowrap">
                           {formatDateTimeBrt(item.createdAt)}
                         </td>
                         <td className="py-3 px-3">
                           <div className="font-semibold text-white">{item.userName || '—'}</div>
-                          <div className="text-[11px] text-slate-400">{item.userEmail || '—'}</div>
+                          <div className="text-[11px] text-zinc-400">{item.userEmail || '—'}</div>
                         </td>
                         <td className="py-3 px-3">
                           <span
@@ -580,8 +580,8 @@ export default function AdminPage() {
                             {badge.label}
                           </span>
                         </td>
-                        <td className="py-3 px-3 text-slate-200 max-w-md">{item.details || '—'}</td>
-                        <td className="py-3 px-4 font-mono text-[11px] text-slate-400">
+                        <td className="py-3 px-3 text-zinc-200 max-w-md">{item.details || '—'}</td>
+                        <td className="py-3 px-4 font-mono text-[11px] text-zinc-400">
                           {item.ipAddress || '—'}
                         </td>
                       </tr>
@@ -596,19 +596,19 @@ export default function AdminPage() {
 
       {/* Modal Redefinir Senha */}
       {resetTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-white">Redefinir Senha</h3>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-zinc-400">
                   {resetTarget.name} ({resetTarget.email})
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setResetTarget(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -620,12 +620,12 @@ export default function AdminPage() {
                   <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-xs text-emerald-200">
                     Senha temporária definida! O usuário será obrigado a trocá-la no próximo login.
                   </div>
-                  <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-700 font-mono text-sm text-white">
+                  <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-black border border-zinc-800 font-mono text-sm text-white">
                     <span>{generatedTempPwd}</span>
                     <button
                       type="button"
                       onClick={() => void copyText('temp-pwd', generatedTempPwd)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-emerald-300"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs bg-zinc-900 hover:bg-zinc-800 text-emerald-300"
                     >
                       {copiedKey === 'temp-pwd' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       Copiar
@@ -634,7 +634,7 @@ export default function AdminPage() {
                   <button
                     type="button"
                     onClick={() => setResetTarget(null)}
-                    className="w-full py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white"
+                    className="w-full py-2 rounded-xl text-xs font-bold bg-zinc-900 hover:bg-zinc-800 text-white"
                   >
                     Fechar
                   </button>
@@ -642,7 +642,7 @@ export default function AdminPage() {
               ) : (
                 <form onSubmit={handleResetPassword} className="space-y-3.5">
                   <div>
-                    <label className="block text-[11px] text-slate-400 mb-1">
+                    <label className="block text-[11px] text-zinc-400 mb-1">
                       Senha temporária (deixe em branco para gerar automaticamente)
                     </label>
                     <input
@@ -650,21 +650,21 @@ export default function AdminPage() {
                       value={customTempPwd}
                       onChange={(e) => setCustomTempPwd(e.target.value)}
                       placeholder="Ex: Temp@1234 (ou deixe vazio)"
-                      className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                      className="w-full px-3.5 py-2 rounded-xl bg-black border border-zinc-800 text-xs text-white"
                     />
                   </div>
                   <div className="flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setResetTarget(null)}
-                      className="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white"
+                      className="px-4 py-2 rounded-xl text-xs text-zinc-400 hover:text-white"
                     >
                       Cancelar
                     </button>
                     <button
                       type="submit"
                       disabled={resettingPwd}
-                      className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 disabled:opacity-50"
+                      className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-black disabled:opacity-50"
                     >
                       {resettingPwd ? 'Redefinindo...' : 'Gerar / Definir Senha'}
                     </button>

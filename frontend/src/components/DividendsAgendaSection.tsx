@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { CalendarCheck, Plus, ShieldCheck, Trash2 } from 'lucide-react';
@@ -110,7 +110,7 @@ export const DividendsAgendaSection: React.FC<DividendsAgendaSectionProps> = ({
   return (
     <div className="space-y-5">
       {/* Barra de Cobertura de Assinaturas pela Renda Passiva */}
-      <div className="rounded-2xl bg-slate-900/75 border border-slate-800/90 p-5 space-y-4">
+      <div className="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-emerald-500/15 text-emerald-400">
@@ -120,7 +120,7 @@ export const DividendsAgendaSection: React.FC<DividendsAgendaSectionProps> = ({
               <h3 className="text-sm font-bold text-white">
                 Agenda de Proventos &amp; Cobertura de Assinaturas
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-zinc-400">
                 Cruzamento automático entre renda passiva e assinaturas do Fluxo Mensal
               </p>
             </div>
@@ -131,12 +131,12 @@ export const DividendsAgendaSection: React.FC<DividendsAgendaSectionProps> = ({
               type="month"
               value={competence}
               onChange={(e) => setCompetence(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-semibold"
+              className="px-3 py-1.5 rounded-xl bg-black border border-zinc-800 text-xs text-white font-semibold"
             />
             <button
               type="button"
               onClick={() => setShowForm((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Agendar / Registrar</span>
@@ -145,38 +145,38 @@ export const DividendsAgendaSection: React.FC<DividendsAgendaSectionProps> = ({
         </div>
 
         {loading && !overview ? (
-          <div className="h-24 rounded-xl bg-slate-950/60 animate-pulse" />
+          <div className="h-24 rounded-xl bg-black/60 animate-pulse" />
         ) : (
           overview && cov && (
             <>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                  <div className="text-slate-400">Recebido ({overview.competence})</div>
+                <div className="p-3 rounded-xl bg-black/70 border border-zinc-800">
+                  <div className="text-zinc-400">Recebido ({overview.competence})</div>
                   <div className="text-base font-extrabold text-emerald-300 mt-0.5 tabular-nums">
                     {hideValues ? MASKED : formatBrl(overview.receivedMonthBrl)}
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                  <div className="text-slate-400">Provisionado (Futuro)</div>
+                <div className="p-3 rounded-xl bg-black/70 border border-zinc-800">
+                  <div className="text-zinc-400">Provisionado (Futuro)</div>
                   <div className="text-base font-extrabold text-amber-300 mt-0.5 tabular-nums">
                     {hideValues ? MASKED : formatBrl(overview.provisionedMonthBrl)}
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                  <div className="text-slate-400">Média Mensal (12M)</div>
+                <div className="p-3 rounded-xl bg-black/70 border border-zinc-800">
+                  <div className="text-zinc-400">Média Mensal (12M)</div>
                   <div className="text-base font-extrabold text-sky-300 mt-0.5 tabular-nums">
                     {hideValues ? MASKED : formatBrl(overview.monthlyAverageBrl)}
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                  <div className="text-slate-400">Yield on Cost (YoC)</div>
+                <div className="p-3 rounded-xl bg-black/70 border border-zinc-800">
+                  <div className="text-zinc-400">Yield on Cost (YoC)</div>
                   <div className="text-base font-extrabold text-purple-300 mt-0.5 tabular-nums">
                     {Number(overview.yieldOnCostPercent).toFixed(2)}% a.a.
                   </div>
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
+              <div className="p-4 rounded-xl bg-black/80 border border-zinc-800 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-semibold text-white">
                     Seus proventos já pagam{' '}
@@ -185,18 +185,18 @@ export const DividendsAgendaSection: React.FC<DividendsAgendaSectionProps> = ({
                     </span>{' '}
                     das suas assinaturas em {cov.competence}
                   </span>
-                  <span className="text-slate-400 tabular-nums">
+                  <span className="text-zinc-400 tabular-nums">
                     {hideValues ? MASKED : formatBrl(cov.coveredAmountBrl)} /{' '}
                     {hideValues ? MASKED : formatBrl(cov.subscriptionsTotalBrl)}
                   </span>
                 </div>
-                <div className="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                <div className="w-full h-2.5 rounded-full bg-zinc-900 overflow-hidden">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all"
                     style={{ width: `${covPct}%` }}
                   />
                 </div>
-                <div className="flex justify-between text-[11px] text-slate-500">
+                <div className="flex justify-between text-[11px] text-zinc-500">
                   <span>
                     Faltam {hideValues ? MASKED : formatBrl(cov.remainingToCoverBrl)} para cobrir 100% das assinaturas
                   </span>
@@ -210,20 +210,20 @@ export const DividendsAgendaSection: React.FC<DividendsAgendaSectionProps> = ({
         {showForm && (
           <form
             onSubmit={handleCreate}
-            className="p-4 rounded-xl bg-slate-950/90 border border-emerald-500/30 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"
+            className="p-4 rounded-xl bg-black/90 border border-emerald-500/30 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"
           >
             <input
               type="text"
               placeholder="Ticker (ex: MXRF11)"
               value={ticker}
               onChange={(e) => setTicker(e.target.value.toUpperCase())}
-              className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white uppercase"
+              className="px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white uppercase"
               required
             />
             <select
               value={assetClass}
               onChange={(e) => setAssetClass(e.target.value as AssetClass)}
-              className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"
+              className="px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white"
             >
               <option value="FIIS">FIIs</option>
               <option value="STOCKS_BR">Ações BR</option>
@@ -235,7 +235,7 @@ export const DividendsAgendaSection: React.FC<DividendsAgendaSectionProps> = ({
             <select
               value={dividendType}
               onChange={(e) => setDividendType(e.target.value as DividendType)}
-              className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"
+              className="px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white"
             >
               <option value="RENDIMENTO">Rendimento</option>
               <option value="DIVIDEND">Dividendo</option>
@@ -245,7 +245,7 @@ export const DividendsAgendaSection: React.FC<DividendsAgendaSectionProps> = ({
             <select
               value={currency}
               onChange={(e) => setCurrency(e.target.value as CurrencyType)}
-              className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"
+              className="px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white"
             >
               <option value="BRL">BRL (R$)</option>
               <option value="USD">USD (US$)</option>
@@ -258,20 +258,20 @@ export const DividendsAgendaSection: React.FC<DividendsAgendaSectionProps> = ({
               onChange={(e) => {
                 if (/^[0-9]*[.,]?[0-9]{0,4}$/.test(e.target.value)) setOriginalAmount(e.target.value);
               }}
-              className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"
+              className="px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white"
               required
             />
             <input
               type="date"
               value={paymentDate}
               onChange={(e) => setPaymentDate(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"
+              className="px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white"
               required
             />
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as DividendStatus)}
-              className="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"
+              className="px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white"
             >
               <option value="RECEIVED">Recebido</option>
               <option value="PROVISIONED">Provisionado</option>
@@ -279,7 +279,7 @@ export const DividendsAgendaSection: React.FC<DividendsAgendaSectionProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold disabled:opacity-50"
             >
               {saving ? 'Salvando...' : 'Salvar'}
             </button>
@@ -287,9 +287,9 @@ export const DividendsAgendaSection: React.FC<DividendsAgendaSectionProps> = ({
         )}
 
         {overview && overview.entries.length > 0 && (
-          <div className="overflow-x-auto border border-slate-800/80 rounded-xl">
+          <div className="overflow-x-auto border border-zinc-800/80 rounded-xl">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-950/70 text-slate-400 text-[10px] uppercase">
+              <thead className="bg-black/70 text-zinc-400 text-[10px] uppercase">
                 <tr>
                   <th className="py-2.5 px-3">Ativo</th>
                   <th className="py-2.5 px-3">Tipo</th>
@@ -299,12 +299,12 @@ export const DividendsAgendaSection: React.FC<DividendsAgendaSectionProps> = ({
                   <th className="py-2.5 px-3 text-right">Ação</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-zinc-800/70">
                 {overview.entries.map((entry) => (
-                  <tr key={entry.id} className="hover:bg-slate-800/30">
+                  <tr key={entry.id} className="hover:bg-zinc-900/30">
                     <td className="py-2.5 px-3 font-bold text-white">{entry.ticker}</td>
-                    <td className="py-2.5 px-3 text-slate-300">{entry.dividendType}</td>
-                    <td className="py-2.5 px-3 text-slate-400 font-mono">
+                    <td className="py-2.5 px-3 text-zinc-300">{entry.dividendType}</td>
+                    <td className="py-2.5 px-3 text-zinc-400 font-mono">
                       {entry.paymentDate.split('-').reverse().join('/')}
                     </td>
                     <td className="py-2.5 px-3 text-right font-bold text-emerald-300 tabular-nums">
@@ -326,7 +326,7 @@ export const DividendsAgendaSection: React.FC<DividendsAgendaSectionProps> = ({
                       <button
                         type="button"
                         onClick={() => handleDelete(entry.id)}
-                        className="p-1 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10"
+                        className="p-1 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10"
                         title="Remover"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

@@ -1,4 +1,4 @@
-import { AssetClass, CurrencyType, MarketType } from '../types';
+﻿import { AssetClass, CurrencyType, MarketType } from '../types';
 
 export interface AssetClassVisualConfig {
   label: string;
@@ -71,8 +71,8 @@ export const ASSET_CLASS_CONFIG: Record<AssetClass, AssetClassVisualConfig> = {
     shortLabel: 'Renda Fixa',
     hex: '#64748b',
     bgClass: 'bg-slate-500',
-    textClass: 'text-slate-300',
-    badgeClass: 'bg-slate-500/15 text-slate-300 border-slate-500/30'
+    textClass: 'text-zinc-300',
+    badgeClass: 'bg-slate-500/15 text-zinc-300 border-slate-500/30'
   }
 };
 

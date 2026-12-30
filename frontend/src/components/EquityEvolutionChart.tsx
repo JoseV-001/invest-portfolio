@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useMemo, useState } from 'react';
 import { Activity, TrendingUp } from 'lucide-react';
@@ -64,26 +64,26 @@ export const EquityEvolutionChart: React.FC<EquityEvolutionChartProps> = ({
       : null;
 
   return (
-    <section className="rounded-2xl bg-slate-900/75 border border-slate-800/90 p-5 sm:p-6 shadow-xl shadow-black/20 backdrop-blur-sm">
+    <section className="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-5 sm:p-6 shadow-xl shadow-black/20 backdrop-blur-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+          <div className="p-2 rounded-lg bg-violet-500/15 border border-violet-500/30 text-violet-400">
             <Activity className="w-4 h-4" />
           </div>
           <div>
             <h2 className="text-sm sm:text-base font-bold text-white">
               Evolução Patrimonial
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-zinc-400">
               Comparativo histórico entre Patrimônio Bruto e Custo Total Investido (BRL)
             </p>
           </div>
         </div>
 
         {activePoint && (
-          <div className="flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-950/90 border border-slate-800 text-xs tabular-nums">
-            <span className="text-slate-400 font-medium">{activePoint.label}</span>
-            <span className="text-emerald-300 font-bold">
+          <div className="flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-xl bg-black/90 border border-zinc-800 text-xs tabular-nums">
+            <span className="text-zinc-400 font-medium">{activePoint.label}</span>
+            <span className="text-violet-300 font-bold">
               Patrimônio: {hideValues ? MASKED_BRL : formatBrl(activePoint.grossEquityBrl)}
             </span>
             <span className="text-blue-300 font-medium">
@@ -105,15 +105,15 @@ export const EquityEvolutionChart: React.FC<EquityEvolutionChartProps> = ({
       </div>
 
       {isLoading && points.length === 0 ? (
-        <div className="h-44 rounded-xl bg-slate-950/50 animate-pulse border border-slate-800/60" />
+        <div className="h-44 rounded-xl bg-black/50 animate-pulse border border-zinc-800/60" />
       ) : !chartData ? (
-        <div className="py-10 text-center text-xs text-slate-500 flex flex-col items-center gap-2">
-          <TrendingUp className="w-5 h-5 text-slate-600" />
+        <div className="py-10 text-center text-xs text-zinc-500 flex flex-col items-center gap-2">
+          <TrendingUp className="w-5 h-5 text-zinc-600" />
           <span>Sem histórico suficiente para exibir a curva patrimonial.</span>
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="w-full overflow-hidden rounded-xl bg-slate-950/60 border border-slate-800/70 p-2 sm:p-3">
+          <div className="w-full overflow-hidden rounded-xl bg-black/60 border border-zinc-800/70 p-2 sm:p-3">
             <svg
               viewBox={`0 0 ${chartData.width} ${chartData.height}`}
               className="w-full h-44 sm:h-52 overflow-visible"
@@ -211,7 +211,7 @@ export const EquityEvolutionChart: React.FC<EquityEvolutionChartProps> = ({
             </svg>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 px-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400 px-1">
             <div className="flex items-center gap-4">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-3 h-0.5 bg-emerald-400 rounded-full" />

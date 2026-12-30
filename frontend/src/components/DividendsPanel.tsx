@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Calendar, Coins, Percent, Plus, RefreshCw, TrendingUp } from 'lucide-react';
@@ -63,10 +63,10 @@ export const DividendsPanel: React.FC<DividendsPanelProps> = ({
       <div className="space-y-4 animate-pulse">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 rounded-2xl bg-slate-900/70 border border-slate-800" />
+            <div key={i} className="h-28 rounded-2xl bg-zinc-950/70 border border-zinc-800" />
           ))}
         </div>
-        <div className="h-56 rounded-2xl bg-slate-900/70 border border-slate-800" />
+        <div className="h-56 rounded-2xl bg-zinc-950/70 border border-zinc-800" />
       </div>
     );
   }
@@ -97,7 +97,7 @@ export const DividendsPanel: React.FC<DividendsPanelProps> = ({
           </div>
           <div>
             <h2 className="text-base font-bold text-white">Proventos &amp; Renda Passiva</h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-zinc-400">
               Consolidado de Dividendos, JCP e Amortizações (Ativos BRL e USD convertidos ao câmbio da data)
             </p>
           </div>
@@ -108,7 +108,7 @@ export const DividendsPanel: React.FC<DividendsPanelProps> = ({
             type="button"
             onClick={loadDividends}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-300"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Atualizar</span>
@@ -116,7 +116,7 @@ export const DividendsPanel: React.FC<DividendsPanelProps> = ({
           <button
             type="button"
             onClick={onNewDividend}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs shadow-md"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-bold text-xs shadow-md"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Lançar Provento</span>
@@ -126,65 +126,65 @@ export const DividendsPanel: React.FC<DividendsPanelProps> = ({
 
       {/* KPIs de Proventos */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl bg-slate-900/75 border border-slate-800/90 p-5">
-          <div className="flex items-center justify-between text-[11px] uppercase font-semibold tracking-wider text-slate-400 mb-2">
+        <div className="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-5">
+          <div className="flex items-center justify-between text-[11px] uppercase font-semibold tracking-wider text-zinc-400 mb-2">
             <span>Total Acumulado</span>
             <Coins className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="text-2xl font-extrabold text-white tabular-nums">
             {hideValues ? MASKED_BRL : formatBrl(summary.totalReceivedBrl)}
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">Todo o período registrado</p>
+          <p className="text-[11px] text-zinc-500 mt-1">Todo o período registrado</p>
         </div>
 
-        <div className="rounded-2xl bg-slate-900/75 border border-slate-800/90 p-5">
-          <div className="flex items-center justify-between text-[11px] uppercase font-semibold tracking-wider text-slate-400 mb-2">
+        <div className="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-5">
+          <div className="flex items-center justify-between text-[11px] uppercase font-semibold tracking-wider text-zinc-400 mb-2">
             <span>Mês Atual</span>
             <Calendar className="w-4 h-4 text-amber-400" />
           </div>
           <div className="text-2xl font-extrabold text-amber-300 tabular-nums">
             {hideValues ? MASKED_BRL : formatBrl(summary.currentMonthBrl)}
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">Proventos recebidos no mês</p>
+          <p className="text-[11px] text-zinc-500 mt-1">Proventos recebidos no mês</p>
         </div>
 
-        <div className="rounded-2xl bg-slate-900/75 border border-slate-800/90 p-5">
-          <div className="flex items-center justify-between text-[11px] uppercase font-semibold tracking-wider text-slate-400 mb-2">
+        <div className="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-5">
+          <div className="flex items-center justify-between text-[11px] uppercase font-semibold tracking-wider text-zinc-400 mb-2">
             <span>Média Mensal</span>
             <TrendingUp className="w-4 h-4 text-blue-400" />
           </div>
           <div className="text-2xl font-extrabold text-white tabular-nums">
             {hideValues ? MASKED_BRL : formatBrl(summary.monthlyAverageBrl)}
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">
+          <p className="text-[11px] text-zinc-500 mt-1">
             Últimos 12m: {hideValues ? MASKED_BRL : formatBrl(summary.last12MonthsBrl)}
           </p>
         </div>
 
-        <div className="rounded-2xl bg-slate-900/75 border border-slate-800/90 p-5">
-          <div className="flex items-center justify-between text-[11px] uppercase font-semibold tracking-wider text-slate-400 mb-2">
+        <div className="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-5">
+          <div className="flex items-center justify-between text-[11px] uppercase font-semibold tracking-wider text-zinc-400 mb-2">
             <span>Yield on Cost (12m)</span>
             <Percent className="w-4 h-4 text-indigo-400" />
           </div>
           <div className="text-2xl font-extrabold text-emerald-400 tabular-nums">
             {Number(summary.portfolioYieldOnCostPercent || 0).toFixed(2)}%
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">Sobre o custo total investido</p>
+          <p className="text-[11px] text-zinc-500 mt-1">Sobre o custo total investido</p>
         </div>
       </div>
 
       {/* Gráfico Mensal + Ranking por Ativo */}
       {summary.monthlyHistory.length === 0 ? (
-        <div className="rounded-2xl bg-slate-900/75 border border-dashed border-slate-800 p-10 text-center space-y-3">
+        <div className="rounded-2xl bg-zinc-950/75 border border-dashed border-zinc-800 p-10 text-center space-y-3">
           <Coins className="w-8 h-8 text-amber-400/70 mx-auto" />
           <h3 className="text-sm font-bold text-white">Nenhum provento registrado ainda</h3>
-          <p className="text-xs text-slate-400 max-w-md mx-auto">
+          <p className="text-xs text-zinc-400 max-w-md mx-auto">
             Registre dividendos, JCP ou amortizações usando o botão acima (ou importando via CSV) para acompanhar sua renda passiva mensal e o Yield on Cost da carteira.
           </p>
           <button
             type="button"
             onClick={onNewDividend}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs"
           >
             <Plus className="w-4 h-4" />
             <span>Registrar Primeiro Provento</span>
@@ -193,15 +193,15 @@ export const DividendsPanel: React.FC<DividendsPanelProps> = ({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Gráfico Mensal */}
-          <section className="lg:col-span-6 rounded-2xl bg-slate-900/75 border border-slate-800/90 p-5 sm:p-6">
+          <section className="lg:col-span-6 rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
               <div>
                 <h3 className="text-sm font-bold text-white">Histórico Mensal (BRL)</h3>
-                <p className="text-xs text-slate-400">Passe o mouse nas barras para detalhar B3 e EUA</p>
+                <p className="text-xs text-zinc-400">Passe o mouse nas barras para detalhar B3 e EUA</p>
               </div>
               {activeMonth && (
-                <div className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs tabular-nums">
-                  <span className="text-slate-400 mr-2">{activeMonth.label}:</span>
+                <div className="px-3 py-1.5 rounded-xl bg-black border border-zinc-800 text-xs tabular-nums">
+                  <span className="text-zinc-400 mr-2">{activeMonth.label}:</span>
                   <span className="font-bold text-amber-300">
                     {hideValues ? MASKED_BRL : formatBrl(activeMonth.totalBrl)}
                   </span>
@@ -209,7 +209,7 @@ export const DividendsPanel: React.FC<DividendsPanelProps> = ({
               )}
             </div>
 
-            <div className="h-52 flex items-end gap-2 sm:gap-3 pt-4 pb-1 px-2 rounded-xl bg-slate-950/60 border border-slate-800/70 overflow-x-auto">
+            <div className="h-52 flex items-end gap-2 sm:gap-3 pt-4 pb-1 px-2 rounded-xl bg-black/60 border border-zinc-800/70 overflow-x-auto">
               {summary.monthlyHistory.map((m) => {
                 const heightPct = Math.max(8, (Number(m.totalBrl) / maxMonthlyBrl) * 100);
                 const brlPart = Number(m.totalBrl) > 0 ? (Number(m.fromBrl) / Number(m.totalBrl)) * 100 : 100;
@@ -222,7 +222,7 @@ export const DividendsPanel: React.FC<DividendsPanelProps> = ({
                     onMouseLeave={() => setHoveredMonth(null)}
                     className="flex-1 min-w-[44px] h-full flex flex-col items-center justify-end gap-1.5 cursor-pointer group"
                   >
-                    <span className="text-[10px] font-semibold text-slate-400 group-hover:text-white tabular-nums">
+                    <span className="text-[10px] font-semibold text-zinc-400 group-hover:text-white tabular-nums">
                       {hideValues ? '•••' : formatBrl(m.totalBrl, 0)}
                     </span>
                     <div
@@ -242,7 +242,7 @@ export const DividendsPanel: React.FC<DividendsPanelProps> = ({
                         title={`B3 BRL: ${hideValues ? MASKED_BRL : formatBrl(m.fromBrl)}`}
                       />
                     </div>
-                    <span className="text-[10px] text-slate-400 font-medium tabular-nums">
+                    <span className="text-[10px] text-zinc-400 font-medium tabular-nums">
                       {m.label}
                     </span>
                   </div>
@@ -250,7 +250,7 @@ export const DividendsPanel: React.FC<DividendsPanelProps> = ({
               })}
             </div>
 
-            <div className="flex items-center gap-4 mt-3 text-[11px] text-slate-400">
+            <div className="flex items-center gap-4 mt-3 text-[11px] text-zinc-400">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" /> B3 (BRL)
               </span>
@@ -261,14 +261,14 @@ export const DividendsPanel: React.FC<DividendsPanelProps> = ({
           </section>
 
           {/* Tabela por Ativo */}
-          <section className="lg:col-span-6 rounded-2xl bg-slate-900/75 border border-slate-800/90 overflow-hidden">
-            <div className="p-5 border-b border-slate-800">
+          <section className="lg:col-span-6 rounded-2xl bg-zinc-950/75 border border-zinc-800/90 overflow-hidden">
+            <div className="p-5 border-b border-zinc-800">
               <h3 className="text-sm font-bold text-white">Proventos por Ativo</h3>
-              <p className="text-xs text-slate-400">Ranking de ativos pagadores e Yield on Cost</p>
+              <p className="text-xs text-zinc-400">Ranking de ativos pagadores e Yield on Cost</p>
             </div>
             <div className="overflow-x-auto max-h-72 overflow-y-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-950/80 border-b border-slate-800 text-[11px] text-slate-400 uppercase">
+                <thead className="bg-black/80 border-b border-zinc-800 text-[11px] text-zinc-400 uppercase">
                   <tr>
                     <th className="py-3 px-4">Ativo</th>
                     <th className="py-3 px-3 text-right">Pagtos</th>
@@ -276,16 +276,16 @@ export const DividendsPanel: React.FC<DividendsPanelProps> = ({
                     <th className="py-3 px-4 text-right">YoC (12m)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
+                <tbody className="divide-y divide-zinc-800/60">
                   {summary.byAsset.map((item) => {
                     const cfg = ASSET_CLASS_CONFIG[item.assetClass] || ASSET_CLASS_CONFIG.CASH;
                     return (
-                      <tr key={item.ticker} className="hover:bg-slate-800/35">
+                      <tr key={item.ticker} className="hover:bg-zinc-900/35">
                         <td className="py-3 px-4">
                           <div className="font-bold text-white">{item.ticker}</div>
-                          <div className="text-[10px] text-slate-400">{cfg.shortLabel}</div>
+                          <div className="text-[10px] text-zinc-400">{cfg.shortLabel}</div>
                         </td>
-                        <td className="py-3 px-3 text-right text-slate-300 tabular-nums">
+                        <td className="py-3 px-3 text-right text-zinc-300 tabular-nums">
                           {item.paymentsCount}x
                         </td>
                         <td className="py-3 px-3 text-right tabular-nums">

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import { Activity, RefreshCw } from 'lucide-react';
@@ -63,23 +63,23 @@ export const BenchmarkComparisonChart: React.FC<BenchmarkComparisonChartProps> =
     series.map((p, i) => `${i === 0 ? 'M' : 'L'} ${toX(i).toFixed(1)} ${toY(getter(p)).toFixed(1)}`).join(' ');
 
   return (
-    <section className="rounded-2xl bg-slate-900/75 border border-slate-800/90 p-5 space-y-4">
+    <section className="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Activity className="w-4 h-4 text-emerald-400" />
+          <Activity className="w-4 h-4 text-violet-400" />
           <h3 className="text-sm font-bold text-white">
             Rentabilidade Consolidada — Carteira vs. 100% CDI vs. USD/BRL
           </h3>
         </div>
 
-        <div className="inline-flex bg-slate-950 border border-slate-800 rounded-xl p-0.5 text-xs font-semibold">
+        <div className="inline-flex bg-black border border-zinc-800 rounded-xl p-0.5 text-xs font-semibold">
           {([6, 12] as const).map((m) => (
             <button
               key={m}
               type="button"
               onClick={() => setMonths(m)}
               className={`px-3 py-1 rounded-lg transition ${
-                months === m ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400 hover:text-white'
+                months === m ? 'bg-violet-500/20 text-violet-300 border border-violet-500/35' : 'text-zinc-400 hover:text-white'
               }`}
             >
               {m}M
@@ -100,26 +100,26 @@ export const BenchmarkComparisonChart: React.FC<BenchmarkComparisonChartProps> =
           </button>
         </div>
       ) : loading && !data ? (
-        <div className="h-44 rounded-xl bg-slate-950/60 animate-pulse" />
+        <div className="h-44 rounded-xl bg-black/60 animate-pulse" />
       ) : (
         data && (
           <>
             <div className="grid grid-cols-3 gap-3 text-xs">
-              <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                <span className="text-slate-400">Carteira ({months}M)</span>
+              <div className="p-3 rounded-xl bg-black/70 border border-zinc-800">
+                <span className="text-zinc-400">Carteira ({months}M)</span>
                 <div className="text-base font-extrabold text-emerald-300 tabular-nums mt-0.5">
                   {data.portfolioTotalReturnPercent >= 0 ? '+' : ''}
                   {Number(data.portfolioTotalReturnPercent).toFixed(2)}%
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                <span className="text-slate-400">100% CDI ({months}M)</span>
+              <div className="p-3 rounded-xl bg-black/70 border border-zinc-800">
+                <span className="text-zinc-400">100% CDI ({months}M)</span>
                 <div className="text-base font-extrabold text-sky-300 tabular-nums mt-0.5">
                   +{Number(data.cdiTotalReturnPercent).toFixed(2)}%
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                <span className="text-slate-400">USD/BRL ({months}M)</span>
+              <div className="p-3 rounded-xl bg-black/70 border border-zinc-800">
+                <span className="text-zinc-400">USD/BRL ({months}M)</span>
                 <div className="text-base font-extrabold text-amber-300 tabular-nums mt-0.5">
                   {data.usdBrlTotalChangePercent >= 0 ? '+' : ''}
                   {Number(data.usdBrlTotalChangePercent).toFixed(2)}%
@@ -163,7 +163,7 @@ export const BenchmarkComparisonChart: React.FC<BenchmarkComparisonChartProps> =
                     strokeWidth="2.8"
                   />
                 </svg>
-                <div className="flex justify-between px-6 text-[10px] font-mono text-slate-500">
+                <div className="flex justify-between px-6 text-[10px] font-mono text-zinc-500">
                   {series.map((pt) => (
                     <span key={pt.competence}>{pt.label}</span>
                   ))}

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, Check, X } from 'lucide-react';
@@ -188,19 +188,19 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-950/40">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div className="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-800 bg-black/40">
           <div>
             <h3 className="text-base font-bold text-white">
               {editingEntry ? 'Editar Lançamento' : 'Novo Lançamento no Fluxo Mensal'}
             </h3>
-            <p className="text-[11px] text-slate-400 mt-0.5">Competência: {competence}</p>
+            <p className="text-[11px] text-zinc-400 mt-0.5">Competência: {competence}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900"
           >
             <X className="w-5 h-5" />
           </button>
@@ -216,7 +216,7 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 mb-1">Tipo</label>
+              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Tipo</label>
               <select
                 value={entryType}
                 onChange={(e) => {
@@ -227,7 +227,7 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
                     setRecurring(nextType === 'FIXED_EXPENSE' || nextType === 'SUBSCRIPTION');
                   }
                 }}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-violet-500"
               >
                 {ENTRY_TYPE_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -238,33 +238,33 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 mb-1">Categoria</label>
+              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Categoria</label>
               <input
                 type="text"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 placeholder="Ex: Moradia, Assinaturas, Lazer"
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-violet-500"
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-400 mb-1">Descrição</label>
+            <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Descrição</label>
             <input
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Ex: Salário, Aluguel, Spotify, Mercado..."
-              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
+              className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-violet-500"
               required
             />
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 mb-1">Valor (R$)</label>
+              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Valor (R$)</label>
               <input
                 type="text"
                 inputMode="decimal"
@@ -273,28 +273,28 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
                   if (/^[0-9]*[.,]?[0-9]{0,2}$/.test(e.target.value)) setAmount(e.target.value);
                 }}
                 placeholder="0.00"
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-violet-500"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 mb-1">Data</label>
+              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Data</label>
               <input
                 type="date"
                 value={entryDate}
                 onChange={(e) => setEntryDate(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-violet-500"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 mb-1">Status</label>
+              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Status</label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as CashFlowEntryStatus)}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-violet-500"
               >
                 <option value="PAID">Pago / Recebido</option>
                 <option value="PENDING">Pendente</option>
@@ -302,8 +302,8 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-            <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-black/60 border border-zinc-800/80">
+            <label className="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
               <input
                 type="checkbox"
                 checked={recurring}
@@ -311,13 +311,13 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
                   setRecurring(e.target.checked);
                   if (e.target.checked) setInstallmentPurchase(false);
                 }}
-                className="rounded border-slate-700 bg-slate-900 text-emerald-500 focus:ring-emerald-500"
+                className="rounded border-zinc-800 bg-zinc-950 text-emerald-500 focus:ring-violet-500"
               />
               <span>Recorrente mensal</span>
             </label>
 
             {canInstall && (
-              <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={installmentPurchase}
@@ -325,7 +325,7 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
                     setInstallmentPurchase(e.target.checked);
                     if (e.target.checked) setRecurring(false);
                   }}
-                  className="rounded border-slate-700 bg-slate-900 text-emerald-500 focus:ring-emerald-500"
+                  className="rounded border-zinc-800 bg-zinc-950 text-emerald-500 focus:ring-violet-500"
                 />
                 <span>Compra parcelada</span>
               </label>
@@ -333,7 +333,7 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
 
             {recurring && (
               <div className="flex items-center gap-3">
-                <label className="inline-flex items-center gap-1.5 text-xs text-slate-400">
+                <label className="inline-flex items-center gap-1.5 text-xs text-zinc-400">
                   <span>Dia venc.:</span>
                   <input
                     type="number"
@@ -341,16 +341,16 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
                     max={31}
                     value={dueDay}
                     onChange={(e) => setDueDay(e.target.value)}
-                    className="w-14 px-2 py-1 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white text-center"
+                    className="w-14 px-2 py-1 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-white text-center"
                   />
                 </label>
 
-                <label className="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 text-xs text-zinc-300 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={activeRecurrence}
                     onChange={(e) => setActiveRecurrence(e.target.checked)}
-                    className="rounded border-slate-700 bg-slate-900 text-emerald-500"
+                    className="rounded border-zinc-800 bg-zinc-950 text-emerald-500"
                   />
                   <span>Ativa</span>
                 </label>
@@ -359,9 +359,9 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
           </div>
 
           {canInstall && installmentPurchase && (
-            <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-3">
+            <div className="p-3 rounded-xl bg-black/60 border border-zinc-800/80 space-y-3">
               <div className="flex flex-wrap items-center gap-4">
-                <label className="inline-flex items-center gap-2 text-xs text-slate-300">
+                <label className="inline-flex items-center gap-2 text-xs text-zinc-300">
                   <span>Parcelas (vezes)</span>
                   <input
                     type="number"
@@ -369,15 +369,15 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
                     max={48}
                     value={installmentCount}
                     onChange={(e) => setInstallmentCount(e.target.value)}
-                    className="w-16 px-2 py-1 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white text-center"
+                    className="w-16 px-2 py-1 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-white text-center"
                   />
                 </label>
-                <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={withInterest}
                     onChange={(e) => setWithInterest(e.target.checked)}
-                    className="rounded border-slate-700 bg-slate-900 text-emerald-500"
+                    className="rounded border-zinc-800 bg-zinc-950 text-emerald-500"
                   />
                   <span>Com juros</span>
                 </label>
@@ -388,7 +388,7 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
                   <select
                     value={interestMode}
                     onChange={(e) => setInterestMode(e.target.value as InstallmentInterestMode)}
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white"
+                    className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-xs text-white"
                   >
                     <option value="MONTHLY_COMPOUND">% ao mês (Tabela Price)</option>
                     <option value="TOTAL_PERCENT">% total</option>
@@ -401,7 +401,7 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
                       if (/^[0-9]*[.,]?[0-9]{0,4}$/.test(e.target.value)) setInterestRate(e.target.value);
                     }}
                     placeholder="Taxa (%)"
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white tabular-nums"
+                    className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-xs text-white tabular-nums"
                   />
                 </div>
               )}
@@ -421,25 +421,25 @@ export const CashFlowEntryModal: React.FC<CashFlowEntryModalProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="text-[11px] text-slate-500">
+                <div className="text-[11px] text-zinc-500">
                   Informe o valor total e o número de parcelas para ver a prévia.
                 </div>
               )}
             </div>
           )}
 
-          <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-800/80">
+          <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-zinc-800/80">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800"
+              className="px-4 py-2 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-900"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-black disabled:opacity-50"
             >
               <Check className="w-4 h-4 stroke-[2.5]" />
               <span>{loading ? 'Salvando...' : 'Salvar Lançamento'}</span>

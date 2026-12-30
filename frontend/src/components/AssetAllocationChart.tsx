@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useMemo, useState } from 'react';
 import { PieChart } from 'lucide-react';
@@ -82,7 +82,7 @@ export const AssetAllocationChart: React.FC<AssetAllocationChartProps> = ({
   let cumulativeOffset = 0;
 
   return (
-    <section className="rounded-2xl bg-slate-900/75 border border-slate-800/90 p-5 sm:p-6 shadow-xl shadow-black/20 backdrop-blur-sm">
+    <section className="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-5 sm:p-6 shadow-xl shadow-black/20 backdrop-blur-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
@@ -92,23 +92,23 @@ export const AssetAllocationChart: React.FC<AssetAllocationChartProps> = ({
             <h2 className="text-sm sm:text-base font-bold text-white">
               Alocação por Classe de Ativo
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-zinc-400">
               Passe o mouse sobre os segmentos ou classes para inspecionar saldo em R$ e participação %
             </p>
           </div>
         </div>
 
         {activeSlice && (
-          <div className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-950/90 border border-slate-700/80 text-xs animate-fade-in">
+          <div className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-black/90 border border-zinc-800/80 text-xs animate-fade-in">
             <span
               className="w-2.5 h-2.5 rounded-full shrink-0"
               style={{ backgroundColor: activeSlice.hex }}
             />
-            <span className="text-slate-300 font-medium">{activeSlice.label}:</span>
+            <span className="text-zinc-300 font-medium">{activeSlice.label}:</span>
             <span className="font-bold text-white tabular-nums">
               {hideValues ? MASKED_BRL : formatBrl(activeSlice.valueBrl)}
             </span>
-            <span className="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-bold tabular-nums">
+            <span className="px-1.5 py-0.5 rounded bg-zinc-900 text-emerald-300 font-bold tabular-nums">
               {activeSlice.percent.toFixed(2)}%
             </span>
           </div>
@@ -116,7 +116,7 @@ export const AssetAllocationChart: React.FC<AssetAllocationChartProps> = ({
       </div>
 
       {slices.length === 0 ? (
-        <div className="py-10 text-center text-sm text-slate-500">
+        <div className="py-10 text-center text-sm text-zinc-500">
           Nenhum ativo alocado na carteira até o momento.
         </div>
       ) : (
@@ -175,7 +175,7 @@ export const AssetAllocationChart: React.FC<AssetAllocationChartProps> = ({
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-5 pointer-events-none">
                 {activeSlice ? (
                   <>
-                    <span className="text-[11px] font-medium text-slate-400 line-clamp-1">
+                    <span className="text-[11px] font-medium text-zinc-400 line-clamp-1">
                       {ASSET_CLASS_CONFIG[activeSlice.assetClass]?.shortLabel || activeSlice.label}
                     </span>
                     <span className="text-lg font-extrabold text-white tabular-nums mt-0.5">
@@ -187,13 +187,13 @@ export const AssetAllocationChart: React.FC<AssetAllocationChartProps> = ({
                   </>
                 ) : (
                   <>
-                    <span className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                    <span className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
                       Total Alocado
                     </span>
                     <span className="text-sm font-bold text-white tabular-nums mt-1">
                       {hideValues ? MASKED_BRL : formatBrl(totalGrossEquityBrl)}
                     </span>
-                    <span className="text-[11px] text-slate-500 mt-0.5">
+                    <span className="text-[11px] text-zinc-500 mt-0.5">
                       {slices.length} classes
                     </span>
                   </>
@@ -205,7 +205,7 @@ export const AssetAllocationChart: React.FC<AssetAllocationChartProps> = ({
           {/* Barras & Cards Interativos por Classe */}
           <div className="lg:col-span-8 space-y-4">
             {/* Barra empilhada horizontal */}
-            <div className="w-full h-3 rounded-full overflow-hidden flex bg-slate-950 p-0.5 border border-slate-800 gap-0.5">
+            <div className="w-full h-3 rounded-full overflow-hidden flex bg-black p-0.5 border border-zinc-800 gap-0.5">
               {slices.map((slice) => {
                 const isHovered = hoveredClass === slice.assetClass;
                 const isDimmed = hoveredClass !== null && !isHovered;
@@ -237,8 +237,8 @@ export const AssetAllocationChart: React.FC<AssetAllocationChartProps> = ({
                     onMouseLeave={() => setHoveredClass(null)}
                     className={`group flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${
                       isHovered
-                        ? 'bg-slate-800/90 border-slate-600 shadow-md'
-                        : 'bg-slate-950/60 border-slate-800/80 hover:border-slate-700'
+                        ? 'bg-zinc-900/90 border-zinc-700 shadow-md'
+                        : 'bg-black/60 border-zinc-800/80 hover:border-zinc-800'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -247,17 +247,17 @@ export const AssetAllocationChart: React.FC<AssetAllocationChartProps> = ({
                         style={{ backgroundColor: slice.hex }}
                       />
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-slate-200 truncate">
+                        <div className="text-xs font-semibold text-zinc-200 truncate">
                           {slice.label}
                         </div>
-                        <div className="text-[11px] text-slate-400 tabular-nums">
+                        <div className="text-[11px] text-zinc-400 tabular-nums">
                           {hideValues ? MASKED_BRL : formatBrl(slice.valueBrl)}
                         </div>
                       </div>
                     </div>
 
                     <div className="text-right pl-2 shrink-0">
-                      <span className="inline-block px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-xs font-bold text-white tabular-nums">
+                      <span className="inline-block px-2 py-0.5 rounded-md bg-zinc-950 border border-zinc-800 text-xs font-bold text-white tabular-nums">
                         {slice.percent.toFixed(2)}%
                       </span>
                     </div>

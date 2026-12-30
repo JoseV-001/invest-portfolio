@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -236,33 +236,33 @@ const DashboardSkeleton: React.FC = () => (
       {[1, 2, 3].map((i) => (
         <div
           key={i}
-          className="rounded-2xl bg-slate-900/70 border border-slate-800/80 p-6 h-44 flex flex-col justify-between"
+          className="rounded-2xl bg-zinc-950/70 border border-zinc-800/80 p-6 h-44 flex flex-col justify-between"
         >
           <div className="flex justify-between items-center">
-            <div className="h-3 w-40 bg-slate-800 rounded" />
-            <div className="h-8 w-8 bg-slate-800 rounded-lg" />
+            <div className="h-3 w-40 bg-zinc-900 rounded" />
+            <div className="h-8 w-8 bg-zinc-900 rounded-lg" />
           </div>
           <div className="space-y-2.5">
-            <div className="h-8 w-48 bg-slate-800 rounded-lg" />
-            <div className="h-4 w-32 bg-slate-800/70 rounded" />
+            <div className="h-8 w-48 bg-zinc-900 rounded-lg" />
+            <div className="h-4 w-32 bg-zinc-900/70 rounded" />
           </div>
-          <div className="h-3 w-full bg-slate-800/60 rounded" />
+          <div className="h-3 w-full bg-zinc-900/60 rounded" />
         </div>
       ))}
     </div>
 
     {/* Allocation Chart Skeleton */}
-    <div className="rounded-2xl bg-slate-900/70 border border-slate-800/80 p-6">
-      <div className="h-4 w-56 bg-slate-800 rounded mb-6" />
+    <div className="rounded-2xl bg-zinc-950/70 border border-zinc-800/80 p-6">
+      <div className="h-4 w-56 bg-zinc-900 rounded mb-6" />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div className="lg:col-span-4 flex justify-center">
-          <div className="w-44 h-44 rounded-full border-[18px] border-slate-800" />
+          <div className="w-44 h-44 rounded-full border-[18px] border-zinc-800" />
         </div>
         <div className="lg:col-span-8 space-y-3">
-          <div className="h-3 w-full bg-slate-800 rounded-full" />
+          <div className="h-3 w-full bg-zinc-900 rounded-full" />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             {[1, 2, 3, 4, 5, 6].map((k) => (
-              <div key={k} className="h-14 bg-slate-950/60 border border-slate-800/60 rounded-xl" />
+              <div key={k} className="h-14 bg-black/60 border border-zinc-800/60 rounded-xl" />
             ))}
           </div>
         </div>
@@ -270,14 +270,14 @@ const DashboardSkeleton: React.FC = () => (
     </div>
 
     {/* Table Skeleton */}
-    <div className="rounded-2xl bg-slate-900/70 border border-slate-800/80 overflow-hidden">
-      <div className="p-5 border-b border-slate-800 flex justify-between items-center">
-        <div className="h-5 w-48 bg-slate-800 rounded" />
-        <div className="h-8 w-64 bg-slate-800 rounded-xl" />
+    <div className="rounded-2xl bg-zinc-950/70 border border-zinc-800/80 overflow-hidden">
+      <div className="p-5 border-b border-zinc-800 flex justify-between items-center">
+        <div className="h-5 w-48 bg-zinc-900 rounded" />
+        <div className="h-8 w-64 bg-zinc-900 rounded-xl" />
       </div>
       <div className="p-5 space-y-3">
         {[1, 2, 3, 4, 5, 6].map((r) => (
-          <div key={r} className="h-12 w-full bg-slate-800/40 rounded-lg" />
+          <div key={r} className="h-12 w-full bg-zinc-900/40 rounded-lg" />
         ))}
       </div>
     </div>
@@ -469,7 +469,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col text-slate-100">
+    <div className="min-h-screen flex flex-col text-zinc-100">
       <MirrorBanner />
       <Navbar
         usdRate={summary?.currentUsdBrlRate}
@@ -512,8 +512,8 @@ export default function DashboardPage() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition-all ${
                   isActive
-                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35 shadow-sm'
-                    : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200 hover:border-slate-700'
+                    ? 'bg-violet-500/20 text-violet-200 border-violet-500/45 shadow-sm'
+                    : 'bg-zinc-950/70 text-zinc-400 border-zinc-800 hover:text-zinc-200 hover:border-zinc-800'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -545,7 +545,7 @@ export default function DashboardPage() {
               type="button"
               onClick={() => loadData(false, true)}
               disabled={isRefreshing}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-all shrink-0 disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition-all shrink-0 disabled:opacity-60"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
               <span>{isRefreshing ? 'Reconectando...' : 'Tentar Reconectar'}</span>
@@ -669,10 +669,10 @@ export default function DashboardPage() {
         <button
           type="button"
           onClick={() => setIsAiDrawerOpen(true)}
-          className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-indigo-600 via-emerald-600 to-teal-600 hover:from-indigo-500 hover:to-teal-500 text-white font-semibold text-xs shadow-xl shadow-emerald-950/60 border border-emerald-400/30 transition-all hover:scale-105 active:scale-95"
+          className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 hover:from-violet-500 hover:to-purple-500 text-white font-semibold text-xs shadow-xl shadow-violet-950/70 border border-violet-400/40 transition-all hover:scale-105 active:scale-95"
           title="Abrir Copiloto Financeiro IA"
         >
-          <Sparkles className="w-4 h-4 text-emerald-200" />
+          <Sparkles className="w-4 h-4 text-violet-100" />
           <span>Copiloto IA</span>
         </button>
       )}
@@ -685,8 +685,8 @@ export default function DashboardPage() {
               key={toast.id}
               className={`pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl border backdrop-blur-xl shadow-2xl text-xs font-medium transition-all ${
                 toast.type === 'success'
-                  ? 'bg-slate-900/95 border-emerald-500/40 text-emerald-200'
-                  : 'bg-slate-900/95 border-rose-500/40 text-rose-200'
+                  ? 'bg-zinc-950/95 border-emerald-500/40 text-emerald-200'
+                  : 'bg-zinc-950/95 border-rose-500/40 text-rose-200'
               }`}
             >
               <div className="flex items-center gap-2.5">
@@ -700,7 +700,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
-                className="text-slate-400 hover:text-white"
+                className="text-zinc-400 hover:text-white"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

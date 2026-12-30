@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -255,7 +255,7 @@ export const TransactionsHistoryPanel: React.FC<TransactionsHistoryPanelProps> =
   return (
     <div className="space-y-5">
       {/* Barra de ações e filtros */}
-      <section className="rounded-2xl bg-slate-900/75 border border-slate-800/90 p-5 shadow-xl shadow-black/20 space-y-4">
+      <section className="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-5 shadow-xl shadow-black/20 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400">
@@ -264,11 +264,11 @@ export const TransactionsHistoryPanel: React.FC<TransactionsHistoryPanelProps> =
             <div>
               <h2 className="text-base font-bold text-white">
                 Extrato de Lançamentos &amp; CSV
-                <span className="ml-2 text-[11px] font-semibold bg-slate-800 px-2.5 py-0.5 rounded-full text-slate-300 tabular-nums">
+                <span className="ml-2 text-[11px] font-semibold bg-zinc-900 px-2.5 py-0.5 rounded-full text-zinc-300 tabular-nums">
                   {filtered.length}
                 </span>
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-zinc-400">
                 Auditoria completa de compras, vendas, proventos, importação em lote e exportação para IR
               </p>
             </div>
@@ -279,7 +279,7 @@ export const TransactionsHistoryPanel: React.FC<TransactionsHistoryPanelProps> =
               type="button"
               onClick={loadTransactions}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-black hover:bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-300"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>Atualizar</span>
@@ -307,7 +307,7 @@ export const TransactionsHistoryPanel: React.FC<TransactionsHistoryPanelProps> =
 
         {/* Painel expansível de Importação CSV */}
         {showImport && (
-          <div className="p-4 rounded-xl bg-slate-950/90 border border-indigo-500/30 space-y-3">
+          <div className="p-4 rounded-xl bg-black/90 border border-indigo-500/30 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-bold text-indigo-300">
                 <FileSpreadsheet className="w-4 h-4" />
@@ -328,25 +328,25 @@ export const TransactionsHistoryPanel: React.FC<TransactionsHistoryPanelProps> =
                 <button
                   type="button"
                   onClick={() => setShowImport(false)}
-                  className="text-slate-400 hover:text-white"
+                  className="text-zinc-400 hover:text-white"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            <p className="text-[11px] text-slate-400">
-              Aceita arquivos com cabeçalho (<code className="text-slate-300">Data;Ticker;Operacao;Quantidade;Preco;Moeda;Corretora;Notas</code>) ou o padrão consolidado B3 (<code className="text-slate-300">Data,Tipo,Ticker,Nome,Operacao,Quantidade,Preco_Medio,...,Corretora</code>).
+            <p className="text-[11px] text-zinc-400">
+              Aceita arquivos com cabeçalho (<code className="text-zinc-300">Data;Ticker;Operacao;Quantidade;Preco;Moeda;Corretora;Notas</code>) ou o padrão consolidado B3 (<code className="text-zinc-300">Data,Tipo,Ticker,Nome,Operacao,Quantidade,Preco_Medio,...,Corretora</code>).
             </p>
 
             <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 cursor-pointer">
+              <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 text-xs text-zinc-200 cursor-pointer">
                 <Upload className="w-3.5 h-3.5" />
                 <span>Selecionar arquivo .csv</span>
                 <input type="file" accept=".csv,text/csv" onChange={handleFileChange} className="hidden" />
               </label>
               {csvText.trim() && (
-                <span className="text-[11px] text-slate-300 tabular-nums">
+                <span className="text-[11px] text-zinc-300 tabular-nums">
                   Detectados: <strong className="text-emerald-400">{parsedPreview.items.length}</strong> válidos
                   {parsedPreview.skipped > 0 && ` • ${parsedPreview.skipped} ignorados`}
                 </span>
@@ -358,7 +358,7 @@ export const TransactionsHistoryPanel: React.FC<TransactionsHistoryPanelProps> =
               value={csvText}
               onChange={(e) => setCsvText(e.target.value)}
               placeholder="Cole aqui o conteúdo do CSV ou selecione o arquivo acima..."
-              className="w-full p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs font-mono text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500"
+              className="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-mono text-zinc-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500"
             />
 
             {parsedPreview.items.length > 0 && (
@@ -366,7 +366,7 @@ export const TransactionsHistoryPanel: React.FC<TransactionsHistoryPanelProps> =
                 <button
                   type="button"
                   onClick={() => setCsvText('')}
-                  className="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white"
+                  className="px-3 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white"
                 >
                   Limpar
                 </button>
@@ -399,7 +399,7 @@ export const TransactionsHistoryPanel: React.FC<TransactionsHistoryPanelProps> =
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap border transition-all ${
                     active
                       ? 'bg-blue-500/15 text-blue-300 border-blue-500/35'
-                      : 'bg-slate-950/60 text-slate-400 border-slate-800 hover:text-slate-200'
+                      : 'bg-black/60 text-zinc-400 border-zinc-800 hover:text-zinc-200'
                   }`}
                 >
                   {t === 'ALL' ? 'Todos' : TYPE_BADGE[t].label}
@@ -409,23 +409,23 @@ export const TransactionsHistoryPanel: React.FC<TransactionsHistoryPanelProps> =
           </div>
 
           <div className="relative w-full md:w-72">
-            <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-500 pointer-events-none" />
+            <Search className="w-4 h-4 absolute left-3 top-2.5 text-zinc-500 pointer-events-none" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Filtrar ticker, corretora ou nota..."
-              className="w-full pl-9 pr-3 py-2 bg-slate-950/90 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+              className="w-full pl-9 pr-3 py-2 bg-black/90 border border-zinc-800 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500"
             />
           </div>
         </div>
       </section>
 
       {/* Tabela de Transações */}
-      <section className="rounded-2xl bg-slate-900/75 border border-slate-800/90 overflow-hidden shadow-xl shadow-black/20">
+      <section className="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 overflow-hidden shadow-xl shadow-black/20">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-950/80 border-b border-slate-800 text-[11px] text-slate-400 uppercase tracking-wider">
+            <thead className="bg-black/80 border-b border-zinc-800 text-[11px] text-zinc-400 uppercase tracking-wider">
               <tr>
                 <th className="py-3.5 px-4">Data</th>
                 <th className="py-3.5 px-3">Ativo</th>
@@ -437,10 +437,10 @@ export const TransactionsHistoryPanel: React.FC<TransactionsHistoryPanelProps> =
                 <th className="py-3.5 px-4 text-right">Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-zinc-800/60">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-sm text-slate-500">
+                  <td colSpan={8} className="py-12 text-center text-sm text-zinc-500">
                     Nenhuma transação encontrada.
                   </td>
                 </tr>
@@ -449,14 +449,14 @@ export const TransactionsHistoryPanel: React.FC<TransactionsHistoryPanelProps> =
                   const badge = TYPE_BADGE[tx.type] || TYPE_BADGE.BUY;
                   const dateLabel = new Date(tx.transactionDate).toLocaleDateString('pt-BR');
                   return (
-                    <tr key={tx.id} className="hover:bg-slate-800/35">
-                      <td className="py-3 px-4 text-slate-300 tabular-nums whitespace-nowrap">
+                    <tr key={tx.id} className="hover:bg-zinc-900/35">
+                      <td className="py-3 px-4 text-zinc-300 tabular-nums whitespace-nowrap">
                         {dateLabel}
                       </td>
                       <td className="py-3 px-3">
                         <div className="font-bold text-white">{tx.ticker}</div>
                         {tx.notes && (
-                          <div className="text-[10px] text-slate-500 truncate max-w-[180px]" title={tx.notes}>
+                          <div className="text-[10px] text-zinc-500 truncate max-w-[180px]" title={tx.notes}>
                             {tx.notes}
                           </div>
                         )}
@@ -466,10 +466,10 @@ export const TransactionsHistoryPanel: React.FC<TransactionsHistoryPanelProps> =
                           {badge.label}
                         </span>
                       </td>
-                      <td className="py-3 px-3 text-right font-medium text-slate-200 tabular-nums">
+                      <td className="py-3 px-3 text-right font-medium text-zinc-200 tabular-nums">
                         {hideValues ? MASKED_VALUE : formatQuantity(tx.quantity, tx.currency)}
                       </td>
-                      <td className="py-3 px-3 text-right text-slate-300 tabular-nums">
+                      <td className="py-3 px-3 text-right text-zinc-300 tabular-nums">
                         {hideValues ? MASKED_VALUE : formatNativeCurrency(tx.unitPrice, tx.currency, 4)}
                       </td>
                       <td className="py-3 px-3 text-right tabular-nums">
@@ -477,12 +477,12 @@ export const TransactionsHistoryPanel: React.FC<TransactionsHistoryPanelProps> =
                           {hideValues ? MASKED_VALUE : formatNativeCurrency(tx.totalAmount, tx.currency, 2)}
                         </div>
                         {tx.currency === 'USD' && tx.exchangeRateOnDate > 0 && (
-                          <div className="text-[10px] text-slate-500">
+                          <div className="text-[10px] text-zinc-500">
                             ≈ {hideValues ? MASKED_BRL : formatBrl(tx.totalAmount * tx.exchangeRateOnDate)}
                           </div>
                         )}
                       </td>
-                      <td className="py-3 px-3 text-slate-400">{tx.broker}</td>
+                      <td className="py-3 px-3 text-zinc-400">{tx.broker}</td>
                       <td className="py-3 px-4 text-right">
                         {confirmDeleteId === tx.id ? (
                           <div className="inline-flex items-center gap-1">
@@ -498,7 +498,7 @@ export const TransactionsHistoryPanel: React.FC<TransactionsHistoryPanelProps> =
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="p-1.5 rounded-lg bg-slate-800 text-slate-300"
+                              className="p-1.5 rounded-lg bg-zinc-900 text-zinc-300"
                               title="Cancelar"
                             >
                               <X className="w-3.5 h-3.5" />
@@ -508,7 +508,7 @@ export const TransactionsHistoryPanel: React.FC<TransactionsHistoryPanelProps> =
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(tx.id)}
-                            className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 border border-slate-700/60 hover:border-rose-500/40 text-slate-400 hover:text-rose-300"
+                            className="p-1.5 rounded-lg bg-zinc-900/80 hover:bg-rose-500/20 border border-zinc-800/60 hover:border-rose-500/40 text-zinc-400 hover:text-rose-300"
                             title="Excluir lançamento"
                           >
                             <Trash2 className="w-3.5 h-3.5" />

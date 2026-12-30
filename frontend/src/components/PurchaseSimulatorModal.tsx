@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import {
@@ -117,9 +117,9 @@ export const PurchaseSimulatorModal: React.FC<PurchaseSimulatorModalProps> = ({
         : 'text-emerald-300 border-emerald-500/40 bg-emerald-500/15';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-950/40">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div className="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-800 bg-black/40">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-indigo-500/20 text-indigo-300">
               <Brain className="w-4 h-4" />
@@ -128,7 +128,7 @@ export const PurchaseSimulatorModal: React.FC<PurchaseSimulatorModalProps> = ({
               <h3 className="text-base font-bold text-white">
                 Simulador de Compra &amp; Índice de Irresponsabilidade
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-zinc-400">
                 Cálculo exato em BigDecimal + parecer qualitativo antes de assumir parcelas
               </p>
             </div>
@@ -136,7 +136,7 @@ export const PurchaseSimulatorModal: React.FC<PurchaseSimulatorModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900"
           >
             <X className="w-5 h-5" />
           </button>
@@ -153,7 +153,7 @@ export const PurchaseSimulatorModal: React.FC<PurchaseSimulatorModalProps> = ({
           <form onSubmit={handleSimulate} className="space-y-3.5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
                   O que você quer comprar?
                 </label>
                 <input
@@ -161,13 +161,13 @@ export const PurchaseSimulatorModal: React.FC<PurchaseSimulatorModalProps> = ({
                   value={itemName}
                   onChange={(e) => setItemName(e.target.value)}
                   placeholder="Ex: Monitor Ultrawide 34'"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-400"
+                  className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-400"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
                   Categoria no Orçamento
                 </label>
                 <input
@@ -175,14 +175,14 @@ export const PurchaseSimulatorModal: React.FC<PurchaseSimulatorModalProps> = ({
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   placeholder="Ex: Eletrônicos, Casa"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-400"
+                  className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-400"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
                   Valor Total (R$)
                 </label>
                 <input
@@ -193,13 +193,13 @@ export const PurchaseSimulatorModal: React.FC<PurchaseSimulatorModalProps> = ({
                     if (/^[0-9]*[.,]?[0-9]{0,2}$/.test(e.target.value)) setTotalAmount(e.target.value);
                   }}
                   placeholder="2400.00"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-indigo-400"
+                  className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-indigo-400"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
                   Parcelas (1 a 60)
                 </label>
                 <input
@@ -208,27 +208,27 @@ export const PurchaseSimulatorModal: React.FC<PurchaseSimulatorModalProps> = ({
                   max={60}
                   value={installments}
                   onChange={(e) => setInstallments(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-indigo-400"
+                  className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-indigo-400"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
                   Competência Inicial
                 </label>
                 <input
                   type="month"
                   value={startCompetence}
                   onChange={(e) => setStartCompetence(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-400"
+                  className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-400"
                   required
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
                 Motivo / Justificativa da compra
               </label>
               <textarea
@@ -236,7 +236,7 @@ export const PurchaseSimulatorModal: React.FC<PurchaseSimulatorModalProps> = ({
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Ex: Melhorar produtividade no trabalho remoto ou substituir equipamento quebrado"
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-400 resize-y"
+                className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-400 resize-y"
                 required
               />
             </div>
@@ -261,10 +261,10 @@ export const PurchaseSimulatorModal: React.FC<PurchaseSimulatorModalProps> = ({
           </form>
 
           {result && (
-            <div className="space-y-4 pt-4 border-t border-slate-800">
-              <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-slate-950/80 border border-slate-800">
+            <div className="space-y-4 pt-4 border-t border-zinc-800">
+              <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-black/80 border border-zinc-800">
                 <div>
-                  <span className="text-[10px] uppercase tracking-wider font-semibold text-slate-400">
+                  <span className="text-[10px] uppercase tracking-wider font-semibold text-zinc-400">
                     {result.aiPowered ? 'Parecer IA + BigDecimal' : 'Parecer Determinístico'}
                   </span>
                   <h4 className="text-base font-bold text-white mt-0.5">{result.verdict}</h4>
@@ -278,26 +278,26 @@ export const PurchaseSimulatorModal: React.FC<PurchaseSimulatorModalProps> = ({
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-                  <div className="text-[10px] text-slate-400">Parcela Mensal</div>
+                <div className="p-3 rounded-xl bg-black/60 border border-zinc-800">
+                  <div className="text-[10px] text-zinc-400">Parcela Mensal</div>
                   <div className="font-bold text-white mt-0.5 tabular-nums">
                     {result.installments}x {formatBrl(result.installmentAmount)}
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-                  <div className="text-[10px] text-slate-400">Impacto na Renda</div>
+                <div className="p-3 rounded-xl bg-black/60 border border-zinc-800">
+                  <div className="text-[10px] text-zinc-400">Impacto na Renda</div>
                   <div className="font-bold text-amber-300 mt-0.5 tabular-nums">
                     {Number(result.incomeImpactPercent).toFixed(2)}%
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-                  <div className="text-[10px] text-slate-400">Comprometimento</div>
+                <div className="p-3 rounded-xl bg-black/60 border border-zinc-800">
+                  <div className="text-[10px] text-zinc-400">Comprometimento</div>
                   <div className="font-bold text-rose-300 mt-0.5 tabular-nums">
                     {Number(result.projectedCommitmentPercent).toFixed(2)}%
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-                  <div className="text-[10px] text-slate-400">Sobra Livre Pós-Parcela</div>
+                <div className="p-3 rounded-xl bg-black/60 border border-zinc-800">
+                  <div className="text-[10px] text-zinc-400">Sobra Livre Pós-Parcela</div>
                   <div
                     className={`font-bold mt-0.5 tabular-nums ${
                       result.projectedFreeBalance >= 0 ? 'text-emerald-300' : 'text-rose-400'
@@ -308,7 +308,7 @@ export const PurchaseSimulatorModal: React.FC<PurchaseSimulatorModalProps> = ({
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2 text-xs text-slate-200 leading-relaxed">
+              <div className="p-4 rounded-xl bg-black/70 border border-zinc-800 space-y-2 text-xs text-zinc-200 leading-relaxed">
                 <p>{result.analysis}</p>
               </div>
 
@@ -325,7 +325,7 @@ export const PurchaseSimulatorModal: React.FC<PurchaseSimulatorModalProps> = ({
                   type="button"
                   onClick={handleConfirmInstallments}
                   disabled={savingBatch}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-black disabled:opacity-50"
                 >
                   {savingBatch ? (
                     <Loader2 className="w-4 h-4 animate-spin" />

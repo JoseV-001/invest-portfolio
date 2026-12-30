@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import { X, Check, PlusCircle, Edit3, AlertCircle } from 'lucide-react';
@@ -156,21 +156,21 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div className="bg-zinc-950 border border-zinc-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl max-h-[92vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-slate-950/40">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-800 bg-black/40">
           <div>
             <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded bg-slate-800 text-emerald-400 text-sm">
+              <span className="px-2 py-0.5 rounded bg-zinc-900 text-emerald-400 text-sm">
                 {position.ticker}
               </span>
-              <span className="text-xs font-medium text-slate-300 truncate max-w-[230px]">
+              <span className="text-xs font-medium text-zinc-300 truncate max-w-[230px]">
                 {position.name}
               </span>
             </h3>
-            <p className="text-[11px] text-slate-400 mt-1 tabular-nums">
-              Posição atual: <span className="text-slate-200 font-semibold">{formatQuantity(position.quantity, position.currency)}</span> cotas • Mercado:{' '}
+            <p className="text-[11px] text-zinc-400 mt-1 tabular-nums">
+              Posição atual: <span className="text-zinc-200 font-semibold">{formatQuantity(position.quantity, position.currency)}</span> cotas • Mercado:{' '}
               <span className="text-emerald-400 font-semibold">
                 {formatNativeCurrency(position.currentPrice, position.currency, 2)}
               </span>
@@ -179,7 +179,7 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -187,7 +187,7 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
 
         {/* Seletor de Modo */}
         <div className="px-5 pt-4">
-          <div className="grid grid-cols-2 bg-slate-950 border border-slate-800 rounded-xl p-1 text-xs font-semibold">
+          <div className="grid grid-cols-2 bg-black border border-zinc-800 rounded-xl p-1 text-xs font-semibold">
             <button
               type="button"
               onClick={() => {
@@ -197,7 +197,7 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
               className={`flex items-center justify-center gap-1.5 py-2 rounded-lg transition-all ${
                 mode === 'APORTE'
                   ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-zinc-400 hover:text-white'
               }`}
             >
               <PlusCircle className="w-3.5 h-3.5" />
@@ -212,7 +212,7 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
               className={`flex items-center justify-center gap-1.5 py-2 rounded-lg transition-all ${
                 mode === 'EDIT'
                   ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-zinc-400 hover:text-white'
               }`}
             >
               <Edit3 className="w-3.5 h-3.5" />
@@ -232,13 +232,13 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
           {mode === 'APORTE' ? (
             <>
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-300">Modo de cálculo:</span>
-                <div className="flex bg-slate-950 border border-slate-800 rounded-lg p-0.5 text-[11px] font-medium">
+                <span className="font-semibold text-zinc-300">Modo de cálculo:</span>
+                <div className="flex bg-black border border-zinc-800 rounded-lg p-0.5 text-[11px] font-medium">
                   <button
                     type="button"
                     onClick={() => setAporteInputType('QTY')}
                     className={`px-2.5 py-1 rounded-md transition-colors ${
-                      aporteInputType === 'QTY' ? 'bg-slate-800 text-white' : 'text-slate-400'
+                      aporteInputType === 'QTY' ? 'bg-zinc-900 text-white' : 'text-zinc-400'
                     }`}
                   >
                     Quantidade
@@ -247,7 +247,7 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
                     type="button"
                     onClick={() => setAporteInputType('VALUE')}
                     className={`px-2.5 py-1 rounded-md transition-colors ${
-                      aporteInputType === 'VALUE' ? 'bg-slate-800 text-white' : 'text-slate-400'
+                      aporteInputType === 'VALUE' ? 'bg-zinc-900 text-white' : 'text-zinc-400'
                     }`}
                   >
                     Valor ({position.currency})
@@ -258,7 +258,7 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 {aporteInputType === 'QTY' ? (
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                    <label className="block text-[11px] font-medium text-zinc-400 mb-1">
                       Qtd. do Aporte (até 8 dec.)
                     </label>
                     <input
@@ -271,13 +271,13 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
                           setAporteQty(e.target.value);
                         }
                       }}
-                      className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-violet-500"
                       required
                     />
                   </div>
                 ) : (
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                    <label className="block text-[11px] font-medium text-zinc-400 mb-1">
                       Valor Investido ({position.currency})
                     </label>
                     <input
@@ -290,14 +290,14 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
                           setAporteValue(e.target.value);
                         }
                       }}
-                      className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-violet-500"
                       required
                     />
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                  <label className="block text-[11px] font-medium text-zinc-400 mb-1">
                     Preço Unitário ({position.currency})
                   </label>
                   <input
@@ -309,28 +309,28 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
                         setAportePrice(e.target.value);
                       }
                     }}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-violet-500"
                     required
                   />
                 </div>
               </div>
 
               {computedAporteQty > 0 && (
-                <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-xl space-y-1.5 text-xs tabular-nums">
-                  <div className="flex justify-between text-slate-400">
+                <div className="p-3.5 bg-black border border-zinc-800 rounded-xl space-y-1.5 text-xs tabular-nums">
+                  <div className="flex justify-between text-zinc-400">
                     <span>Cotas adicionadas:</span>
                     <span className="text-white font-semibold">
                       +{formatQuantity(computedAporteQty, position.currency)} (
                       {formatNativeCurrency(computedAporteTotal, position.currency, 2)})
                     </span>
                   </div>
-                  <div className="flex justify-between text-slate-400">
+                  <div className="flex justify-between text-zinc-400">
                     <span>Nova posição acumulada:</span>
                     <span className="text-white font-bold">
                       {formatQuantity(newTotalQtyAfterAporte, position.currency)} cotas
                     </span>
                   </div>
-                  <div className="flex justify-between text-slate-400 pt-1 border-t border-slate-800/80">
+                  <div className="flex justify-between text-zinc-400 pt-1 border-t border-zinc-800/80">
                     <span>Patrimônio estimado na cotação atual:</span>
                     <span className="text-emerald-400 font-bold">
                       {formatNativeCurrency(updatedGrossAfterAporte, position.currency, 2)}
@@ -344,7 +344,7 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
             <>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                  <label className="block text-[11px] font-medium text-zinc-400 mb-1">
                     Quantidade Consolidada (8 dec.)
                   </label>
                   <input
@@ -356,13 +356,13 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
                         setEditQty(e.target.value);
                       }
                     }}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-blue-500"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                  <label className="block text-[11px] font-medium text-zinc-400 mb-1">
                     Preço Médio ({position.currency})
                   </label>
                   <input
@@ -374,15 +374,15 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
                         setEditAvgPrice(e.target.value);
                       }
                     }}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white tabular-nums focus:outline-none focus:border-blue-500"
                     required
                   />
                 </div>
               </div>
 
               {editQtyNum > 0 && (
-                <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl flex justify-between text-xs tabular-nums">
-                  <span className="text-slate-400">Saldo bruto projetado:</span>
+                <div className="p-3 bg-black border border-zinc-800 rounded-xl flex justify-between text-xs tabular-nums">
+                  <span className="text-zinc-400">Saldo bruto projetado:</span>
                   <span className="text-emerald-400 font-bold">
                     {formatNativeCurrency(editGrossPreview, position.currency, 2)}
                     {isUsd ? ` (${formatBrl(editGrossPreview * usdRate)})` : ''}
@@ -393,15 +393,15 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
           )}
 
           {/* Seletores Explícitos de Classe do Ativo e Mercado */}
-          <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+          <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-black/60 border border-zinc-800/80">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
                 Classe do Ativo
               </label>
               <select
                 value={editAssetClass}
                 onChange={(e) => setEditAssetClass(e.target.value as AssetClass)}
-                className="w-full px-2.5 py-2 bg-slate-900 border border-slate-700/80 rounded-lg text-xs text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-2.5 py-2 bg-zinc-950 border border-zinc-800/80 rounded-lg text-xs text-white focus:outline-none focus:border-violet-500"
               >
                 {ASSET_CLASS_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -412,13 +412,13 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
                 Mercado / Bolsa
               </label>
               <select
                 value={editMarket}
                 onChange={(e) => setEditMarket(e.target.value as MarketType)}
-                className="w-full px-2.5 py-2 bg-slate-900 border border-slate-700/80 rounded-lg text-xs text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-2.5 py-2 bg-zinc-950 border border-zinc-800/80 rounded-lg text-xs text-white focus:outline-none focus:border-violet-500"
               >
                 <option value="B3">B3 (Brasil)</option>
                 <option value="NYSE">NYSE (EUA)</option>
@@ -430,32 +430,32 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-medium text-slate-400 mb-1">Corretora</label>
+              <label className="block text-[11px] font-medium text-zinc-400 mb-1">Corretora</label>
               <input
                 type="text"
                 value={broker}
                 onChange={(e) => setBroker(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:border-violet-500"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-slate-400 mb-1">Observação</label>
+              <label className="block text-[11px] font-medium text-zinc-400 mb-1">Observação</label>
               <input
                 type="text"
                 placeholder="Opcional"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 bg-black border border-zinc-800 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-violet-500"
               />
             </div>
           </div>
 
-          <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-800/80">
+          <div className="pt-2 flex items-center justify-end gap-2 border-t border-zinc-800/80">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+              className="px-4 py-2 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 transition-colors"
             >
               Cancelar
             </button>
@@ -464,7 +464,7 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
               disabled={loading}
               className={`inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold text-white transition-all shadow-md disabled:opacity-50 ${
                 mode === 'APORTE'
-                  ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 hover:from-emerald-400 hover:to-teal-500'
+                  ? 'bg-gradient-to-r from-violet-600 to-purple-600 text-white hover:from-violet-500 hover:to-purple-500'
                   : 'bg-blue-600 hover:bg-blue-500'
               }`}
             >

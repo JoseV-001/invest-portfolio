@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useMemo, useState } from 'react';
 import {
@@ -145,7 +145,7 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
 
   const renderSortIcon = (field: SortField) => {
     if (sortField !== field) {
-      return <ArrowUpDown className="w-3 h-3 text-slate-600 group-hover:text-slate-400 transition-colors" />;
+      return <ArrowUpDown className="w-3 h-3 text-zinc-600 group-hover:text-zinc-400 transition-colors" />;
     }
     return sortDir === 'desc' ? (
       <ArrowDown className="w-3 h-3 text-emerald-400" />
@@ -167,37 +167,37 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
   ];
 
   return (
-    <section className="rounded-2xl bg-slate-900/75 border border-slate-800/90 overflow-hidden shadow-xl shadow-black/20 backdrop-blur-sm">
+    <section className="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 overflow-hidden shadow-xl shadow-black/20 backdrop-blur-sm">
       {/* Top Bar: Título + Busca */}
-      <div className="p-4 sm:p-5 border-b border-slate-800/80 space-y-4">
+      <div className="p-4 sm:p-5 border-b border-zinc-800/80 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2.5">
               <h2 className="text-base font-bold text-white">Posições Analíticas da Carteira</h2>
-              <span className="text-[11px] font-semibold bg-slate-800/90 border border-slate-700/70 px-2.5 py-0.5 rounded-full text-slate-300 tabular-nums">
+              <span className="text-[11px] font-semibold bg-zinc-900/90 border border-zinc-800/70 px-2.5 py-0.5 rounded-full text-zinc-300 tabular-nums">
                 {filteredAndSorted.length} {filteredAndSorted.length === 1 ? 'ativo' : 'ativos'}
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
-              Subtotal exibido: <span className="text-slate-200 font-semibold">{hideValues ? MASKED_BRL : formatBrl(filteredTotalBrl)}</span>
+            <p className="text-xs text-zinc-400 mt-0.5 tabular-nums">
+              Subtotal exibido: <span className="text-zinc-200 font-semibold">{hideValues ? MASKED_BRL : formatBrl(filteredTotalBrl)}</span>
             </p>
           </div>
 
           {/* Barra de Busca por Ticker/Nome */}
           <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-500 pointer-events-none" />
+            <Search className="w-4 h-4 absolute left-3 top-2.5 text-zinc-500 pointer-events-none" />
             <input
               type="text"
               placeholder="Buscar ticker (ex: PETR4, VOO)..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 bg-slate-950/90 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/70 transition-colors"
+              className="w-full pl-9 pr-8 py-2 bg-black/90 border border-zinc-800 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-violet-500/70 transition-colors"
             />
             {searchTerm && (
               <button
                 type="button"
                 onClick={() => setSearchTerm('')}
-                className="absolute right-2.5 top-2 text-slate-500 hover:text-slate-300 p-0.5"
+                className="absolute right-2.5 top-2 text-zinc-500 hover:text-zinc-300 p-0.5"
                 title="Limpar busca"
               >
                 <X className="w-3.5 h-3.5" />
@@ -219,13 +219,13 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all border ${
                   isActive
                     ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35 shadow-sm'
-                    : 'bg-slate-950/60 text-slate-400 border-slate-800/80 hover:text-slate-200 hover:border-slate-700'
+                    : 'bg-black/60 text-zinc-400 border-zinc-800/80 hover:text-zinc-200 hover:border-zinc-800'
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
                   className={`text-[10px] px-1.5 py-0.2 rounded-full tabular-nums ${
-                    isActive ? 'bg-emerald-500/20 text-emerald-200' : 'bg-slate-800 text-slate-500'
+                    isActive ? 'bg-emerald-500/20 text-emerald-200' : 'bg-zinc-900 text-zinc-500'
                   }`}
                 >
                   {count}
@@ -239,7 +239,7 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
       {/* Tabela Analítica */}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="bg-slate-950/80 border-b border-slate-800 text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
+          <thead className="bg-black/80 border-b border-zinc-800 text-zinc-400 font-semibold uppercase tracking-wider text-[11px]">
             <tr>
               <th className="py-3.5 px-4">
                 <button
@@ -289,10 +289,10 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-800/60">
+          <tbody className="divide-y divide-zinc-800/60">
             {filteredAndSorted.length === 0 ? (
               <tr>
-                <td colSpan={9} className="py-12 text-center text-sm text-slate-500">
+                <td colSpan={9} className="py-12 text-center text-sm text-zinc-500">
                   Nenhum ativo encontrado para os filtros selecionados.
                 </td>
               </tr>
@@ -306,13 +306,13 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
                 return (
                   <tr
                     key={`${pos.assetId}-${pos.ticker}`}
-                    className="hover:bg-slate-800/35 transition-colors group"
+                    className="hover:bg-zinc-900/35 transition-colors group"
                   >
                     {/* Ticker & Nome */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2.5">
                         <div
-                          className="w-8 h-8 rounded-lg flex items-center justify-center font-extrabold text-[11px] shrink-0 border border-slate-700/60 bg-slate-950 text-white"
+                          className="w-8 h-8 rounded-lg flex items-center justify-center font-extrabold text-[11px] shrink-0 border border-zinc-800/60 bg-black text-white"
                           style={{ borderLeftColor: classCfg.hex, borderLeftWidth: '3px' }}
                         >
                           {pos.ticker.slice(0, 4)}
@@ -322,7 +322,7 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
                             {pos.ticker}
                           </div>
                           <div
-                            className="text-[11px] text-slate-400 truncate max-w-[165px]"
+                            className="text-[11px] text-zinc-400 truncate max-w-[165px]"
                             title={pos.issuer || pos.name}
                           >
                             {pos.issuer || pos.name}
@@ -345,24 +345,24 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
                         >
                           {classCfg.shortLabel}
                         </span>
-                        <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider">
+                        <span className="text-[10px] font-medium text-zinc-500 uppercase tracking-wider">
                           {pos.market} • {pos.currency}
                         </span>
                       </div>
                     </td>
 
                     {/* Quantidade (até 8 casas para Nomad) */}
-                    <td className="py-3.5 px-3 text-right font-semibold text-slate-200 tabular-nums">
+                    <td className="py-3.5 px-3 text-right font-semibold text-zinc-200 tabular-nums">
                       {hideValues ? MASKED_VALUE : formatQuantity(pos.quantity, pos.currency)}
                     </td>
 
                     {/* Preço Médio (Exibição dupla para USD) */}
                     <td className="py-3.5 px-3 text-right tabular-nums">
-                      <div className="font-medium text-slate-200">
+                      <div className="font-medium text-zinc-200">
                         {hideValues ? (isUsd ? MASKED_USD : MASKED_BRL) : formatNativeCurrency(pos.averagePrice, pos.currency, 2)}
                       </div>
                       {isUsd && (
-                        <div className="text-[10px] text-slate-500 mt-0.5">
+                        <div className="text-[10px] text-zinc-500 mt-0.5">
                           ≈ {hideValues ? MASKED_BRL : formatBrl(pos.averagePrice * effectiveRate)}
                         </div>
                       )}
@@ -374,7 +374,7 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
                         {formatNativeCurrency(pos.currentPrice, pos.currency, 2)}
                       </div>
                       {isUsd && (
-                        <div className="text-[10px] text-slate-500 mt-0.5">
+                        <div className="text-[10px] text-zinc-500 mt-0.5">
                           ≈ {formatBrl(pos.currentPrice * effectiveRate)}
                         </div>
                       )}
@@ -390,7 +390,7 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
                           <div className="text-[11px] font-semibold text-emerald-300/95">
                             Líq. est.: {hideValues ? MASKED_BRL : formatBrl(pos.netValueBrl)}
                           </div>
-                          <div className="text-[10px] text-slate-500">
+                          <div className="text-[10px] text-zinc-500">
                             Aplic. {hideValues ? MASKED_BRL : formatBrl(pos.totalInvestedBrl)}
                             {pos.irRatePercent != null ? ` • IR ${Number(pos.irRatePercent).toFixed(1)}%` : ''}
                           </div>
@@ -400,7 +400,7 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
                           {hideValues ? MASKED_USD : formatUsd(pos.currentGrossValue)}
                         </div>
                       ) : (
-                        <div className="text-[10px] text-slate-500 mt-0.5">
+                        <div className="text-[10px] text-zinc-500 mt-0.5">
                           Custo {hideValues ? MASKED_BRL : formatBrl(pos.totalInvestedBrl)}
                         </div>
                       )}
@@ -445,10 +445,10 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
                     {/* Peso na Carteira % + Barra */}
                     <td className="py-3.5 px-3 text-right tabular-nums">
                       <div className="inline-flex flex-col items-end gap-1 w-16">
-                        <span className="font-semibold text-slate-200">
+                        <span className="font-semibold text-zinc-200">
                           {Number(pos.portfolioSharePercent).toFixed(2)}%
                         </span>
-                        <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                        <div className="w-full h-1.5 rounded-full bg-zinc-900 overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-300"
                             style={{
@@ -484,7 +484,7 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
                           <button
                             type="button"
                             onClick={() => setConfirmRemoveId(null)}
-                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+                            className="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 transition-colors"
                             title="Cancelar"
                           >
                             <X className="w-3.5 h-3.5" />
@@ -511,7 +511,7 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
                           <button
                             type="button"
                             onClick={() => onEditPosition(pos)}
-                            className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-emerald-500/20 border border-slate-700/60 hover:border-emerald-500/40 text-slate-300 hover:text-emerald-300 transition-all"
+                            className="p-1.5 rounded-lg bg-zinc-900/80 hover:bg-emerald-500/20 border border-zinc-800/60 hover:border-emerald-500/40 text-zinc-300 hover:text-emerald-300 transition-all"
                             title="Aportar ou Editar Posição"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -519,7 +519,7 @@ export const AssetsTable: React.FC<AssetsTableProps> = ({
                           <button
                             type="button"
                             onClick={() => setConfirmRemoveId(pos.assetId)}
-                            className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 border border-slate-700/60 hover:border-rose-500/40 text-slate-300 hover:text-rose-300 transition-all"
+                            className="p-1.5 rounded-lg bg-zinc-900/80 hover:bg-rose-500/20 border border-zinc-800/60 hover:border-rose-500/40 text-zinc-300 hover:text-rose-300 transition-all"
                             title="Remover Posição"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
